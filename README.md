@@ -17,7 +17,7 @@ A *No Man's Sky*-inspired recreation of the classic turn-based strategy game **D
 - **Two Game Modes:**
   - **Hybrid Mode *(Default)*:** Collectible board pickups (**Exosuit Shield**, **EMP Core**, **Extra Suit Core**) that Sentinels destroy if they reach them first, EMP-generated **Debris Canisters**, multi-crash bonus scoring (`3 pts` for 2-Sentinel crash, `5 pts` for 3+ crash, plus level bonus), and **Safe Wait**.
   - **Classic Mode:** Pure vintage *Daleks* rules—no board pickups, `1` EMP Blast per level, **Last Stand**, and `1 pt` per Sentinel destroyed.
-- **High-Stakes Jetpack Jump (3 per Level, 2–15 Tile Range):** Ignites thrusters, arcs across the planet, and lands on a random tile **2–15 squares away**—**landing on a Sentinel or Debris Canister is fatal!** Harvest glowing blue **Deuterium-Rich Plants** on the surface for `+1` extra Jetpack jump (before Sentinels destroy them!).
+- **High-Stakes Jetpack Jump (Max 3; Max 2 at Level 5+, 2–15 Tile Range):** Ignites thrusters, arcs across the planet, and lands on a random tile **2–15 squares away**—**landing on a Sentinel or Debris Canister is fatal!** You can hold at most **3** Jetpack charges on Levels 1–4 and at most **2** from Level 5 onward; harvest glowing blue **Deuterium-Rich Plants** on the surface to recharge `+1` up to your cap (before Sentinels destroy them!).
 - **Procedural Sci-Fi Audio:** Built-in synthesized sound effects (`AVAudioEngine` on macOS, Web Audio API in HTML) with 1-click mute.
 
 ---
@@ -27,6 +27,7 @@ A *No Man's Sky*-inspired recreation of the classic turn-based strategy game **D
 | Action | Mouse / Touch | Keyboard |
 | :--- | :--- | :--- |
 | **Move (8 directions)** | Click/tap any of the 8 illuminated adjacent tiles (or in that direction) | Arrow keys, `Q/W/E/A/D/Z/X/C`, or Numpad `1–9` |
+| **Look Around Map (Scout)** | Drag anywhere on the map (or click/drag the 50×50 Radar) — tap/click **Recenter** to snap back | `Shift + Arrow keys` (`H` / `Esc` to recenter) |
 | **Wait 1 turn** | Click your Spaceman | `S`, `5`, or `.` |
 | **Jetpack Jump (Random)** | **Jetpack Jump** button | `Space`, `T`, or `0` |
 | **EMP Blast (3×3)** | **EMP Blast** button | `B` or `F` |

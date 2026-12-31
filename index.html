@@ -148,11 +148,113 @@
     .btn-red:hover:not(:disabled)  { background: rgba(239, 68, 68, 0.52); }
 
     .hint-text { font-size: 11px; color: #94a3b8; }
-    @media (max-width: 900px) { .hint-text { display: none; } }
+    @media (max-width: 960px) { .hint-text { display: none; } }
+
+    /* Free-Look Scouting Pill */
+    #scoutPill {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      display: none; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 20px;
+      background: rgba(12, 18, 34, 0.94); border: 1.3px solid rgba(251, 146, 60, 0.88);
+      color: #fff; font-size: 11.5px; font-weight: 700; cursor: pointer; z-index: 22;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65); white-space: nowrap;
+    }
+    #scoutPill.show { display: inline-flex; }
+
+    /* Quick-start 3-step cards inside Help / Fresh-Open Modal */
+    .qs-card {
+      padding: 10px 12px; border-radius: 8px; margin-top: 10px;
+      font-size: 12.2px; line-height: 1.48; color: #e2e8f0;
+    }
+    .qs-card h3 { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; margin-bottom: 4px; }
+    .qs-cyan { background: rgba(56, 189, 248, 0.10); border: 1px solid rgba(56, 189, 248, 0.30); }
+    .qs-cyan h3 { color: #7dd3fc; }
+    .qs-orange { background: rgba(249, 115, 22, 0.10); border: 1px solid rgba(249, 115, 22, 0.30); }
+    .qs-orange h3 { color: #fdba74; }
+    .qs-blue { background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.34); }
+    .qs-blue h3 { color: #93c5fd; }
+    .start-mission-btn {
+      width: 100%; margin-top: 14px; padding: 11px 16px; border-radius: 8px; cursor: pointer;
+      background: linear-gradient(135deg, #0284c7, #2563eb); border: 1.2px solid #7dd3fc;
+      color: #fff; font-size: 13px; font-weight: 800; letter-spacing: 0.06em;
+    }
+    .start-mission-btn:hover { filter: brightness(1.1); }
+
+    /* Auto-Detected Mobile Mode Chrome (50% compact UI, 1-row top & bottom!) */
+    #mobileTopBar, #mobileBottomBar, #mobileDrawer { display: none; }
+    body.is-mobile #topHud,
+    body.is-mobile #settingsBar,
+    body.is-mobile #bottomDock { display: none; }
+
+    body.is-mobile #mobileTopBar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 6px 10px; background: #0e1628; border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+      flex-shrink: 0;
+    }
+    body.is-mobile #mobileBottomBar {
+      display: flex; align-items: center; gap: 5px;
+      padding: 6px 8px; background: #0e1628; border-top: 1px solid rgba(56, 189, 248, 0.28);
+      flex-shrink: 0;
+    }
+    .m-icon-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 6px; font-size: 12px; font-weight: 700;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #7dd3fc; cursor: pointer; flex-shrink: 0;
+    }
+    .m-icon-btn.on { background: rgba(56, 189, 248, 0.34); color: #fff; border-color: #38bdf8; }
+    .m-act-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      border-radius: 6px; font-size: 11px; font-weight: 700; color: #fff;
+      cursor: pointer; border: 1px solid; padding: 7px 6px; flex: 1; min-width: 0;
+      white-space: nowrap;
+    }
+    .m-act-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+    .m-shield-pill {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 2px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(34, 211, 238, 0.35); font-size: 9.5px; line-height: 1.25; flex-shrink: 0;
+    }
+    #mobileDrawer {
+      position: absolute; top: 8px; right: 8px; width: 238px; padding: 11px 13px; border-radius: 10px;
+      background: rgba(10, 16, 30, 0.95); border: 1px solid rgba(56, 189, 248, 0.58);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.78); z-index: 25; font-size: 11px;
+    }
+    #mobileDrawer.show { display: block; }
+    body.is-mobile .help-card { padding: 16px; max-height: 88vh; }
+    body.is-mobile .qs-card { padding: 8px 10px; font-size: 11.5px; }
+    body.is-mobile #scoutPill { font-size: 10.5px; padding: 5px 11px; }
   </style>
 </head>
 <body>
 <div id="app">
+  <!-- COMPACT 1-ROW MOBILE TOP BAR (Auto-shown on mobile!) -->
+  <div id="mobileTopBar">
+    <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+      <svg width="13" height="19" viewBox="0 0 24 34" style="flex-shrink:0;filter:drop-shadow(0 0 4px rgba(239,68,68,0.65));">
+        <polygon points="12,1 23,17 12,33 1,17" fill="#ef4444" stroke="#fca5a5" stroke-width="1.4"/>
+        <circle cx="12" cy="17" r="3" fill="#fff"/>
+      </svg>
+      <div class="mono" style="line-height:1.15;min-width:0;overflow:hidden;">
+        <div id="mPlanetLine" style="font-size:10px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">L01 • AETHERIS IV</div>
+        <div id="mPosLine" style="font-size:9px;color:#94a3b8;">HYB • F6 • 25,25</div>
+      </div>
+    </div>
+    <div class="mono" style="display:flex;align-items:center;gap:9px;">
+      <div style="text-align:right;line-height:1.1;">
+        <div style="font-size:8px;color:#94a3b8;">SENT</div>
+        <div id="mSentCount" style="font-size:12px;font-weight:800;color:#f87171;">12</div>
+      </div>
+      <div style="text-align:right;line-height:1.1;">
+        <div style="font-size:8px;color:#94a3b8;">SCORE</div>
+        <div id="mScoreCount" style="font-size:12px;font-weight:800;color:#fff;">0</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;">
+        <button id="mBtnRadar" class="m-icon-btn" title="Toggle Mini-Radar">◎</button>
+        <button id="mBtnSettings" class="m-icon-btn" title="Settings">⚙</button>
+        <button id="mBtnHelp" class="m-icon-btn" title="How to Play">?</button>
+      </div>
+    </div>
+  </div>
   <!-- TOP ATLAS TELEMETRY HUD -->
   <div id="topHud">
     <div class="brand">
@@ -191,8 +293,8 @@
     <div class="settings-group">
       <div class="slider-wrap">
         <label class="mono" for="zoomSlider">ZOOM</label>
-        <input id="zoomSlider" type="range" min="48" max="82" value="62" />
-        <span id="zoomVal" class="slider-val mono">62px</span>
+        <input id="zoomSlider" type="range" min="48" max="82" value="48" />
+        <span id="zoomVal" class="slider-val mono">48px</span>
       </div>
       <div class="slider-wrap">
         <label class="mono" for="gridSlider">GRID</label>
@@ -201,6 +303,7 @@
       </div>
       <label class="chk-wrap"><input id="chkCones" type="checkbox" checked /> Scanner Cones</label>
       <label class="chk-wrap"><input id="chkThreats" type="checkbox" checked /> Edge Threats</label>
+      <label class="chk-wrap"><input id="chkRadar" type="checkbox" checked /> Radar</label>
     </div>
     <div class="settings-group">
       <button id="btnMute" class="mini-btn mono">Audio: On</button>
@@ -211,7 +314,44 @@
   <!-- MAIN 50x50 VIEWPORT -->
   <div id="viewport">
     <canvas id="gameCanvas"></canvas>
+    <button id="scoutPill" class="mono"><span style="color:#fb923c">SCOUTING MAP</span> • Recenter on Spaceman (H)</button>
     <div id="toast" class="mono"></div>
+
+    <!-- COLLAPSIBLE MOBILE SETTINGS DRAWER -->
+    <div id="mobileDrawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="mono" style="font-size:10px;font-weight:800;color:#7dd3fc;">SETTINGS</span>
+        <button id="mCloseDrawer" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:14px;">✕</button>
+      </div>
+      <div style="display:flex;gap:4px;margin-bottom:9px;">
+        <button id="mModeHyb" class="m-act-btn mono" style="padding:4px;font-size:10px;background:rgba(56,189,248,0.32);border-color:#38bdf8;">HYBRID</button>
+        <button id="mModeCls" class="m-act-btn mono" style="padding:4px;font-size:10px;background:rgba(255,255,255,0.05);border-color:rgba(148,163,184,0.3);color:#94a3b8;">CLASSIC</button>
+      </div>
+      <div style="margin-bottom:7px;">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#cbd5e1;margin-bottom:2px;">
+          <span>Zoom</span><span id="mZoomVal" class="mono" style="color:#67e8f9;">28px</span>
+        </div>
+        <input id="mZoomSlider" type="range" min="28" max="66" value="28" style="width:100%;accent-color:#38bdf8;" />
+      </div>
+      <div style="margin-bottom:7px;">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#cbd5e1;margin-bottom:2px;">
+          <span>Grid Lines</span><span id="mGridVal" class="mono" style="color:#67e8f9;">32%</span>
+        </div>
+        <input id="mGridSlider" type="range" min="10" max="70" value="32" style="width:100%;accent-color:#38bdf8;" />
+      </div>
+      <div style="margin-bottom:7px;">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#cbd5e1;margin-bottom:2px;">
+          <span>Mini-Radar Opacity</span><span id="mRadarOpVal" class="mono" style="color:#67e8f9;">42%</span>
+        </div>
+        <input id="mRadarOpSlider" type="range" min="20" max="90" value="42" style="width:100%;accent-color:#38bdf8;" />
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;margin-top:6px;">
+        <label class="chk-wrap"><input id="mChkCones" type="checkbox" checked /> Scanner Cones</label>
+        <label class="chk-wrap"><input id="mChkThreats" type="checkbox" checked /> Edge Threats</label>
+        <label class="chk-wrap"><input id="mChkRadar" type="checkbox" /> Show Mini-Radar</label>
+        <button id="mBtnMute" class="mini-btn mono" style="margin-top:4px;text-align:center;">Audio: On</button>
+      </div>
+    </div>
 
     <!-- LEVEL CLEARED OVERLAY -->
     <div id="levelOverlay" class="overlay-backdrop">
@@ -248,63 +388,72 @@
       </div>
     </div>
 
-    <!-- RULES & CONTROLS MODAL -->
-    <div id="helpOverlay" class="overlay-backdrop">
+    <!-- FRESH-OPEN INSTRUCTIONS & FIELD GUIDE MODAL (Opens automatically on fresh launch!) -->
+    <div id="helpOverlay" class="overlay-backdrop show">
       <div class="help-card">
         <div class="help-head">
           <div style="display:flex;align-items:center;gap:10px;">
             <svg class="atlas-diamond" viewBox="0 0 24 34"><polygon points="12,1 23,17 12,33 1,17" fill="#ef4444" stroke="#fca5a5" stroke-width="1.3"/><circle cx="12" cy="17" r="3" fill="#fff"/></svg>
-            <span class="mono" style="font-size:14px;font-weight:800;color:#fff">NMS SENTINELS — FIELD GUIDE &amp; CONTROLS</span>
+            <div>
+              <div class="mono" style="font-size:14px;font-weight:800;color:#fff">HOW TO PLAY — NMS SENTINELS</div>
+              <div class="mono" style="font-size:10px;color:#67e8f9">50×50 Turn-Based Planetary Survival</div>
+            </div>
           </div>
-          <button id="btnCloseHelp" class="mini-btn mono">Close (Esc)</button>
+          <button id="btnCloseHelp" class="mini-btn mono">✕</button>
         </div>
-        <div class="help-sec">
-          <h3 class="mono">OBJECTIVE</h3>
-          <p>Outmaneuver relentless Sentinel drones across a 50×50 alien planetary surface. Lure Sentinels into colliding with each other to form smoking Debris Canisters, or into existing canisters. Clear every Sentinel to warp to a new planet surface.</p>
+
+        <div class="qs-card qs-cyan">
+          <h3 class="mono">1. MOVE TO LURE SENTINELS</h3>
+          <p>Tap or click any of the <strong>8 lit squares</strong> around your Spaceman (or use Arrows / QWEASDZXC / Numpad) to step 1 tile. Tap your Spaceman (or press S / 5 / .) to wait 1 turn. Every time you act, all Sentinels step 1 tile straight toward you.</p>
         </div>
-        <div class="help-sec">
-          <h3 class="mono">HOW SENTINELS MOVE</h3>
-          <p>Every time you take an action, all surviving Sentinels simultaneously move 1 tile straight toward your Spaceman (orthogonally or diagonally). They never dodge each other or Debris Canisters.</p>
+
+        <div class="qs-card qs-orange">
+          <h3 class="mono">2. CRASH THEM INTO DEBRIS CANISTERS</h3>
+          <p>You can’t touch Sentinels directly—lure 2 or more onto the same tile so they collide into smoking <strong>Debris Canisters</strong>, then lead others into those canisters! Clear every Sentinel to warp to the next alien planet.</p>
         </div>
-        <div class="help-sec">
-          <h3 class="mono">ACTIONS &amp; GEAR</h3>
-          <p><strong>• Jetpack Jump (Space / T):</strong> Launches you to a random tile <strong>2–15 squares away</strong>! Starts with <strong>3 jumps per level</strong>. Landing directly on a Sentinel or Debris Canister kills you.<br/>
-          <strong>• Deuterium-Rich Plant (Glowing Blue):</strong> Harvest on the planetary surface to gain <strong>+1 Jetpack jump</strong> (Sentinels destroy them if they step on them first!).<br/>
-          <strong>• EMP Blast (B / F):</strong> Fires a 3×3 electric shockwave destroying all adjacent Sentinels.<br/>
-          <strong>• Wait / Last Stand (L):</strong> Hybrid waits safely until a Sentinel is 1 tile away; Classic commits to Last Stand.<br/>
-          <strong>• Exosuit Shield (Hybrid):</strong> Automatically deflects a Sentinel that steps onto you.</p>
+
+        <div class="qs-card qs-blue">
+          <h3 class="mono">3. SCOUT THE MAP &amp; USE YOUR GEAR</h3>
+          <p><strong>• Look Around Map:</strong> Drag anywhere on the planet (or click/drag the Radar, or Shift+Arrows) to scout without moving! Tap/click <em>Recenter</em> (or press H) to snap back.<br/>
+          <strong>• Jetpack (Max 3; Max 2 at Lvl 5+, Space):</strong> Random jump <strong>2–15 squares</strong> away (fatal if landing on a Sentinel or Debris!). Harvest glowing <strong>blue Deuterium plants</strong> to recharge <strong>+1 Jetpack</strong> up to your cap.<br/>
+          <strong>• EMP Blast (B):</strong> Destroys all 8 adjacent Sentinels. &nbsp;<strong>• Wait (L):</strong> Hold safely.<br/>
+          <strong>• Hybrid vs. Classic:</strong> Hybrid adds Exosuit Shields, EMP Cores, Extra Suit Cores &amp; multi-crash bonuses; Classic is pure vintage Daleks.</p>
         </div>
-        <div class="help-sec">
-          <h3 class="mono">CONTROLS</h3>
-          <p><strong>• Mouse / Touch:</strong> Click/tap any of the 8 illuminated squares around the Spaceman (or further in that direction) to step 1 tile. Click your Spaceman to wait 1 turn.<br/>
-          <strong>• Keyboard:</strong> Arrow keys, Q/W/E/A/D/Z/X/C, or Numpad 1–9 (S / 5 / . = Wait 1 turn). Zoom with the slider or + / - keys.</p>
-        </div>
-        <div class="help-sec">
-          <h3 class="mono">HYBRID VS. CLASSIC MODE</h3>
-          <p><strong>• Hybrid:</strong> Collectible board pickups (Exosuit Shield, EMP Core, Extra Suit Core) that Sentinels destroy if they reach them first; EMP leaves Debris Canisters; multi-crash bonus scoring (3 pts for 2-crash, 5 pts for 3+ crash, plus level bonus).<br/>
-          <strong>• Classic:</strong> Pure vintage Daleks—no pickups, 1 EMP per level (vaporizes cleanly), Last Stand, 1 pt per Sentinel.</p>
-        </div>
+
+        <button id="btnStartMission" class="start-mission-btn mono">START MISSION ▶</button>
       </div>
     </div>
+  </div>
+
+  <!-- COMPACT 1-ROW MOBILE BOTTOM BAR (Auto-shown on mobile!) -->
+  <div id="mobileBottomBar">
+    <button id="mBtnJet" class="m-act-btn btn-jet">🚀 Jet <span id="mJetN" class="mono">3/3</span></button>
+    <button id="mBtnEmp" class="m-act-btn btn-emp">⚡ EMP <span id="mEmpN" class="mono">1</span></button>
+    <button id="mBtnWait" class="m-act-btn btn-wait">⏳ Wait</button>
+    <div id="mHybridPill" class="m-shield-pill mono">
+      <span style="color:#22d3ee;">🛡 <strong id="mShdN">0</strong></span>
+      <span style="color:#4ade80;">✚ <strong id="mLifeN">0</strong></span>
+    </div>
+    <button id="mBtnReset" class="m-icon-btn" style="background:rgba(100,116,139,0.22);border-color:rgba(148,163,184,0.45);color:#cbd5e1;" title="New Game">↺</button>
   </div>
 
   <!-- BOTTOM COMMAND DOCK -->
   <div id="bottomDock">
     <div class="inv-group mono">
-      <div class="inv-badge" id="badgeJet"><span class="inv-dot" style="background:#fb923c"></span><span style="color:#94a3b8">JETPACK</span><span id="invJet" class="inv-num" style="color:#fb923c">3</span></div>
+      <div class="inv-badge" id="badgeJet"><span class="inv-dot" style="background:#fb923c"></span><span style="color:#94a3b8">JETPACK</span><span id="invJet" class="inv-num" style="color:#fb923c">3/3</span></div>
       <div class="inv-badge" id="badgeEmp"><span class="inv-dot" style="background:#38bdf8"></span><span style="color:#94a3b8">EMP</span><span id="invEmp" class="inv-num" style="color:#38bdf8">1</span></div>
       <div class="inv-badge" id="badgeShield"><span class="inv-dot" style="background:#22d3ee"></span><span style="color:#94a3b8">SHIELD</span><span id="invShield" class="inv-num" style="color:#22d3ee">0</span></div>
       <div class="inv-badge" id="badgeLife"><span class="inv-dot" style="background:#4ade80"></span><span style="color:#94a3b8">SUIT CORE</span><span id="invLife" class="inv-num" style="color:#4ade80">0</span></div>
     </div>
 
     <div class="btn-group">
-      <button id="btnJetpack" class="act-btn btn-jet">Jetpack (3) <span class="key mono">Space</span></button>
+      <button id="btnJetpack" class="act-btn btn-jet">Jetpack (3/3) <span class="key mono">Space</span></button>
       <button id="btnEmp" class="act-btn btn-emp">EMP Blast <span class="key mono">B</span></button>
       <button id="btnWait" class="act-btn btn-wait"><span id="btnWaitLabel">Wait (Safe)</span> <span class="key mono">L</span></button>
       <button id="btnRestart" class="act-btn btn-rst">New Game <span class="key mono">R</span></button>
     </div>
 
-    <div class="hint-text mono">Click adjacent tile or use Arrows / QWEASDZXC</div>
+    <div class="hint-text mono">Click tile to move • Drag map/radar to look around</div>
   </div>
 </div>
 
@@ -316,7 +465,8 @@
   const ROWS = 50;
   const JETPACK_MIN_DIST = 2;
   const JETPACK_MAX_DIST = 15;
-  const JETPACK_PER_LEVEL = 3;
+  const JETPACK_REDUCTION_LEVEL = 5;
+  function maxJetpackForLevel(lvl) { return lvl >= JETPACK_REDUCTION_LEVEL ? 2 : 3; }
   const DIRS = [
     { name: 'N',  dx:  0, dy: -1, angle: -Math.PI / 2 },
     { name: 'NE', dx:  1, dy: -1, angle: -Math.PI / 4 },
@@ -634,19 +784,21 @@
     game.isLevelComplete = false;
     game.deathReason = '';
 
+    const jetCap = maxJetpackForLevel(lvl);
     if (game.mode === 'classic') {
-      game.jetpackCharges = JETPACK_PER_LEVEL;
+      game.jetpackCharges = jetCap;
       game.empCharges = 1;
       game.shieldCharges = 0;
       game.extraLives = 0;
     } else {
       if (!carryOver) {
-        game.jetpackCharges = JETPACK_PER_LEVEL;
+        game.jetpackCharges = jetCap;
         game.empCharges = 1;
         game.shieldCharges = 0;
         game.extraLives = 0;
       } else {
-        if (game.jetpackCharges < JETPACK_PER_LEVEL) game.jetpackCharges = JETPACK_PER_LEVEL;
+        // Always cap Jetpack charges at the current level maximum (3 on L1-4, 2 on L5+)
+        game.jetpackCharges = jetCap;
         if (game.empCharges < 1) game.empCharges = 1;
       }
     }
@@ -715,6 +867,7 @@
     visual.playerVy = game.player.y;
     visual.camX = game.player.x + 0.5;
     visual.camY = game.player.y + 0.5;
+    setFreeLooking(false);
     visual.jetpackAnim = null;
     visual.empAnim = null;
     visual.stepAnim = null;
@@ -740,7 +893,10 @@
       if (item.kind === 'shield') game.shieldCharges++;
       else if (item.kind === 'emp') game.empCharges++;
       else if (item.kind === 'extraLife') game.extraLives++;
-      else if (item.kind === 'deuterium') game.jetpackCharges++;
+      else if (item.kind === 'deuterium') {
+        const cap = maxJetpackForLevel(game.level);
+        game.jetpackCharges = Math.min(cap, game.jetpackCharges + 1);
+      }
     }
   }
 
@@ -868,6 +1024,7 @@
 
   function executeStep(dx, dy) {
     if (visual.isAnimating || game.isGameOver || game.isLevelComplete) return;
+    recenterCamera();
     const sx = Math.sign(dx), sy = Math.sign(dy);
     const tx = game.player.x + sx, ty = game.player.y + sy;
     if (!isInside(tx, ty)) return;
@@ -901,6 +1058,7 @@
 
   function executeEMP() {
     if (visual.isAnimating || game.isGameOver || game.isLevelComplete) return;
+    recenterCamera();
     if (game.empCharges <= 0) { showToast('No EMP charges remaining!', true); return; }
     const out = makeOutcome();
     game.empCharges--;
@@ -933,6 +1091,7 @@
 
   function executeJetpack() {
     if (visual.isAnimating || game.isGameOver || game.isLevelComplete) return;
+    recenterCamera();
     if (game.jetpackCharges <= 0) {
       showToast('No Jetpack fuel! Find a blue Deuterium plant.', true);
       return;
@@ -969,6 +1128,7 @@
 
   function triggerWaitLoop() {
     if (visual.isAnimating || game.isGameOver || game.isLevelComplete) return;
+    recenterCamera();
     if (game.mode === 'hybrid' && !isSafeToWaitOneTurn()) {
       showToast('Sentinel adjacent — unsafe to Wait!', true);
       return;
@@ -978,13 +1138,21 @@
   }
 
   // =========================================================================
-  // VISUAL & ANIMATION ENGINE (Flat 0% Curve Zoomed 60 FPS Canvas)
+  // VISUAL & ANIMATION ENGINE (Flat 0% Curve, Auto Mobile Mode & Free-Look)
   // =========================================================================
+  const detectMobile = () => window.innerWidth <= 768 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 920);
+  const initialMobile = detectMobile();
+  if (initialMobile) document.body.classList.add('is-mobile');
+
   const visual = {
-    tileSize: 62,
+    isMobile: initialMobile,
+    tileSize: initialMobile ? 28 : 48, // Always starts at minimum zoom (28px mobile, 48px desktop)!
     gridOpacity: 0.32,
     showCones: true,
     showThreats: true,
+    showRadar: !initialMobile,          // Radar OFF by default on mobile launch!
+    radarOpacity: initialMobile ? 0.42 : 0.90,
+    isFreeLooking: false,
     playerVx: 25, playerVy: 25,
     camX: 25.5, camY: 25.5,
     hoverTile: null,
@@ -999,8 +1167,17 @@
     empAnim: null,
     landingRings: [],
     explosions: [],
-    floatTexts: []
+    floatTexts: [],
+    lastRadarBox: null
   };
+
+  function setFreeLooking(active) {
+    visual.isFreeLooking = active;
+    document.getElementById('scoutPill').classList.toggle('show', active);
+  }
+  function recenterCamera() {
+    setFreeLooking(false);
+  }
 
   function spawnExplosion(gx, gy, color, count) {
     const parts = [];
@@ -1027,7 +1204,8 @@
       visual.hiddenNewDebris.clear();
       if (outcome.pickedUp) {
         Sound.play('pickup');
-        const lbl = outcome.pickedUp === 'deuterium' ? '+Deuterium (+1 Jetpack)'
+        const cap = maxJetpackForLevel(game.level);
+        const lbl = outcome.pickedUp === 'deuterium' ? `+Deuterium (${game.jetpackCharges}/${cap} Jet)`
                   : outcome.pickedUp === 'shield' ? '+Exosuit Shield'
                   : outcome.pickedUp === 'emp' ? '+EMP Core'
                   : '+Suit Core';
@@ -1133,7 +1311,8 @@
     document.getElementById('btnModeHybrid').classList.toggle('active', game.mode === 'hybrid');
     document.getElementById('btnModeClassic').classList.toggle('active', game.mode === 'classic');
 
-    document.getElementById('invJet').textContent = String(game.jetpackCharges);
+    const jetCap = maxJetpackForLevel(game.level);
+    document.getElementById('invJet').textContent = `${game.jetpackCharges}/${jetCap}`;
     document.getElementById('invEmp').textContent = String(game.empCharges);
     document.getElementById('invShield').textContent = String(game.shieldCharges);
     document.getElementById('invLife').textContent = String(game.extraLives);
@@ -1142,12 +1321,30 @@
 
     const btnJet = document.getElementById('btnJetpack');
     btnJet.disabled = game.jetpackCharges <= 0;
-    btnJet.innerHTML = `Jetpack (${game.jetpackCharges}) <span class="key mono">Space</span>`;
+    btnJet.innerHTML = `Jetpack (${game.jetpackCharges}/${jetCap}) <span class="key mono">Space</span>`;
 
     const btnEmp = document.getElementById('btnEmp');
     btnEmp.disabled = game.empCharges <= 0;
     btnEmp.innerHTML = `EMP Blast (${game.empCharges}) <span class="key mono">B</span>`;
     document.getElementById('btnWaitLabel').textContent = game.mode === 'hybrid' ? 'Wait (Safe)' : 'Last Stand';
+
+    // Sync Compact Mobile HUD
+    document.getElementById('mPlanetLine').textContent = `L${String(game.level).padStart(2, '0')} • ${b.planet.toUpperCase()}`;
+    document.getElementById('mPosLine').textContent = `${game.mode === 'hybrid' ? 'HYB' : 'CLS'} • ${sec} • ${game.player.x},${game.player.y}`;
+    document.getElementById('mSentCount').textContent = String(game.sentinels.length);
+    document.getElementById('mScoreCount').textContent = String(game.score);
+    document.getElementById('mJetN').textContent = `${game.jetpackCharges}/${jetCap}`;
+    document.getElementById('mEmpN').textContent = String(game.empCharges);
+    document.getElementById('mShdN').textContent = String(game.shieldCharges);
+    document.getElementById('mLifeN').textContent = String(game.extraLives);
+    document.getElementById('mBtnJet').disabled = game.jetpackCharges <= 0;
+    document.getElementById('mBtnEmp').disabled = game.empCharges <= 0;
+    document.getElementById('mHybridPill').style.display = game.mode === 'hybrid' ? 'flex' : 'none';
+    const mHyb = document.getElementById('mModeHyb'), mCls = document.getElementById('mModeCls');
+    mHyb.style.background = game.mode === 'hybrid' ? 'rgba(56,189,248,0.32)' : 'rgba(255,255,255,0.05)';
+    mHyb.style.color = game.mode === 'hybrid' ? '#fff' : '#94a3b8';
+    mCls.style.background = game.mode === 'classic' ? 'rgba(56,189,248,0.32)' : 'rgba(255,255,255,0.05)';
+    mCls.style.color = game.mode === 'classic' ? '#fff' : '#94a3b8';
 
     // Overlays
     const lvlOv = document.getElementById('levelOverlay');
@@ -1174,6 +1371,11 @@
   }
 
   function resize() {
+    const nowMobile = detectMobile();
+    if (nowMobile !== visual.isMobile) {
+      visual.isMobile = nowMobile;
+      document.body.classList.toggle('is-mobile', nowMobile);
+    }
     const rect = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.max(1, Math.round(rect.width * dpr));
@@ -1182,28 +1384,90 @@
   window.addEventListener('resize', resize);
   resize();
 
+  function syncRadarControls() {
+    document.getElementById('chkRadar').checked = visual.showRadar;
+    document.getElementById('mChkRadar').checked = visual.showRadar;
+    document.getElementById('mBtnRadar').classList.toggle('on', visual.showRadar);
+  }
+  syncRadarControls();
+
   document.getElementById('btnModeHybrid').onclick = () => { if (game.mode !== 'hybrid') { startNewGame('hybrid'); showToast('Switched to Hybrid Mode'); } };
   document.getElementById('btnModeClassic').onclick = () => { if (game.mode !== 'classic') { startNewGame('classic'); showToast('Switched to Classic Mode'); } };
-  document.getElementById('zoomSlider').oninput = e => { visual.tileSize = +e.target.value; document.getElementById('zoomVal').textContent = visual.tileSize + 'px'; };
-  document.getElementById('gridSlider').oninput = e => { visual.gridOpacity = (+e.target.value) / 100; document.getElementById('gridVal').textContent = e.target.value + '%'; };
-  document.getElementById('chkCones').onchange = e => { visual.showCones = e.target.checked; };
-  document.getElementById('chkThreats').onchange = e => { visual.showThreats = e.target.checked; };
+  document.getElementById('mModeHyb').onclick = () => { if (game.mode !== 'hybrid') { startNewGame('hybrid'); showToast('Hybrid Mode'); } };
+  document.getElementById('mModeCls').onclick = () => { if (game.mode !== 'classic') { startNewGame('classic'); showToast('Classic Mode'); } };
+
+  const setZoom = val => {
+    visual.tileSize = val;
+    document.getElementById('zoomSlider').value = Math.max(48, Math.min(82, val));
+    document.getElementById('zoomVal').textContent = val + 'px';
+    document.getElementById('mZoomSlider').value = Math.max(28, Math.min(66, val));
+    document.getElementById('mZoomVal').textContent = val + 'px';
+  };
+  setZoom(visual.tileSize);
+  document.getElementById('zoomSlider').oninput = e => setZoom(+e.target.value);
+  document.getElementById('mZoomSlider').oninput = e => setZoom(+e.target.value);
+
+  const setGrid = pct => {
+    visual.gridOpacity = pct / 100;
+    document.getElementById('gridSlider').value = pct;
+    document.getElementById('gridVal').textContent = pct + '%';
+    document.getElementById('mGridSlider').value = pct;
+    document.getElementById('mGridVal').textContent = pct + '%';
+  };
+  document.getElementById('gridSlider').oninput = e => setGrid(+e.target.value);
+  document.getElementById('mGridSlider').oninput = e => setGrid(+e.target.value);
+
+  document.getElementById('mRadarOpSlider').oninput = e => {
+    visual.radarOpacity = (+e.target.value) / 100;
+    document.getElementById('mRadarOpVal').textContent = e.target.value + '%';
+  };
+
+  const setCones = on => { visual.showCones = on; document.getElementById('chkCones').checked = on; document.getElementById('mChkCones').checked = on; };
+  document.getElementById('chkCones').onchange = e => setCones(e.target.checked);
+  document.getElementById('mChkCones').onchange = e => setCones(e.target.checked);
+
+  const setThreats = on => { visual.showThreats = on; document.getElementById('chkThreats').checked = on; document.getElementById('mChkThreats').checked = on; };
+  document.getElementById('chkThreats').onchange = e => setThreats(e.target.checked);
+  document.getElementById('mChkThreats').onchange = e => setThreats(e.target.checked);
+
+  const setRadar = on => { visual.showRadar = on; syncRadarControls(); };
+  document.getElementById('chkRadar').onchange = e => setRadar(e.target.checked);
+  document.getElementById('mChkRadar').onchange = e => setRadar(e.target.checked);
+  document.getElementById('mBtnRadar').onclick = () => setRadar(!visual.showRadar);
+
+  const mobileDrawer = document.getElementById('mobileDrawer');
+  document.getElementById('mBtnSettings').onclick = () => mobileDrawer.classList.toggle('show');
+  document.getElementById('mCloseDrawer').onclick = () => mobileDrawer.classList.remove('show');
+  document.getElementById('scoutPill').onclick = recenterCamera;
 
   const btnMute = document.getElementById('btnMute');
-  btnMute.onclick = () => {
+  const mBtnMute = document.getElementById('mBtnMute');
+  const toggleMute = () => {
     Sound.muted = !Sound.muted;
-    btnMute.textContent = Sound.muted ? 'Audio: Muted' : 'Audio: On';
+    const txt = Sound.muted ? 'Audio: Muted' : 'Audio: On';
+    btnMute.textContent = txt; mBtnMute.textContent = txt;
     btnMute.classList.toggle('muted', Sound.muted);
+    mBtnMute.classList.toggle('muted', Sound.muted);
   };
+  btnMute.onclick = toggleMute;
+  mBtnMute.onclick = toggleMute;
+
   const helpOverlay = document.getElementById('helpOverlay');
+  const closeHelp = () => helpOverlay.classList.remove('show');
   document.getElementById('btnHelp').onclick = () => helpOverlay.classList.add('show');
-  document.getElementById('btnCloseHelp').onclick = () => helpOverlay.classList.remove('show');
-  helpOverlay.onclick = e => { if (e.target === helpOverlay) helpOverlay.classList.remove('show'); };
+  document.getElementById('mBtnHelp').onclick = () => helpOverlay.classList.add('show');
+  document.getElementById('btnCloseHelp').onclick = closeHelp;
+  document.getElementById('btnStartMission').onclick = closeHelp;
+  helpOverlay.onclick = e => { if (e.target === helpOverlay) closeHelp(); };
 
   document.getElementById('btnJetpack').onclick = executeJetpack;
+  document.getElementById('mBtnJet').onclick = executeJetpack;
   document.getElementById('btnEmp').onclick = executeEMP;
+  document.getElementById('mBtnEmp').onclick = executeEMP;
   document.getElementById('btnWait').onclick = triggerWaitLoop;
+  document.getElementById('mBtnWait').onclick = triggerWaitLoop;
   document.getElementById('btnRestart').onclick = () => startNewGame();
+  document.getElementById('mBtnReset').onclick = () => startNewGame();
   document.getElementById('btnNextPlanet').onclick = () => {
     if (!game.isLevelComplete) return;
     Sound.play('levelWarp');
@@ -1214,7 +1478,7 @@
   document.getElementById('btnPlayAgain').onclick = () => startNewGame();
   document.getElementById('btnSwitchModeGO').onclick = () => startNewGame(game.mode === 'hybrid' ? 'classic' : 'hybrid');
 
-  // Mouse & Touch Interaction on Canvas
+  // Mouse & Touch Interaction on Canvas (Drag anywhere to scout map, Tap/Click to move!)
   function screenToTile(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     const dpr = canvas.width / Math.max(1, rect.width);
@@ -1226,30 +1490,129 @@
     return isInside(gx, gy) ? { x: gx, y: gy } : null;
   }
 
-  canvas.addEventListener('pointermove', e => { visual.hoverTile = screenToTile(e.clientX, e.clientY); });
-  canvas.addEventListener('pointerleave', () => { visual.hoverTile = null; });
+  function radarHitPoint(clientX, clientY) {
+    // Only intercept desktop opaque radar for click/drag scouting; mobile translucent radar lets taps pass through!
+    if (visual.isMobile || !visual.showRadar || !visual.lastRadarBox) return null;
+    const rect = canvas.getBoundingClientRect();
+    const dpr = canvas.width / Math.max(1, rect.width);
+    const sx = (clientX - rect.left) * dpr;
+    const sy = (clientY - rect.top) * dpr;
+    const b = visual.lastRadarBox;
+    if (sx >= b.x && sx <= b.x + b.size && sy >= b.y && sy <= b.y + b.size) {
+      return {
+        gx: Math.max(0, Math.min(COLS, ((sx - b.x) / b.size) * COLS)),
+        gy: Math.max(0, Math.min(ROWS, ((sy - b.y) / b.size) * ROWS))
+      };
+    }
+    return null;
+  }
+
+  let dragState = null; // { id, startX, startY, camX, camY, didPan, isRadar }
+
   canvas.addEventListener('pointerdown', e => {
+    mobileDrawer.classList.remove('show');
     if (visual.waitingLoop) { visual.waitingLoop = false; return; }
+    canvas.setPointerCapture(e.pointerId);
+
+    const rHit = radarHitPoint(e.clientX, e.clientY);
+    if (rHit) {
+      setFreeLooking(true);
+      visual.camX = rHit.gx;
+      visual.camY = rHit.gy;
+      dragState = { id: e.pointerId, startX: e.clientX, startY: e.clientY, camX: visual.camX, camY: visual.camY, didPan: true, isRadar: true };
+      return;
+    }
+
+    dragState = {
+      id: e.pointerId,
+      startX: e.clientX, startY: e.clientY,
+      camX: visual.camX, camY: visual.camY,
+      didPan: false, isRadar: false
+    };
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (dragState && dragState.id === e.pointerId) {
+      if (dragState.isRadar) {
+        const rHit = radarHitPoint(e.clientX, e.clientY);
+        if (rHit) { visual.camX = rHit.gx; visual.camY = rHit.gy; }
+        return;
+      }
+      const dx = e.clientX - dragState.startX;
+      const dy = e.clientY - dragState.startY;
+      if (!dragState.didPan && Math.hypot(dx, dy) > 9) {
+        dragState.didPan = true;
+        setFreeLooking(true);
+      }
+      if (dragState.didPan) {
+        visual.camX = Math.max(0, Math.min(COLS, dragState.camX - dx / visual.tileSize));
+        visual.camY = Math.max(0, Math.min(ROWS, dragState.camY - dy / visual.tileSize));
+        return;
+      }
+    }
+    visual.hoverTile = screenToTile(e.clientX, e.clientY);
+  });
+
+  canvas.addEventListener('pointerup', e => {
+    if (!dragState || dragState.id !== e.pointerId) return;
+    const wasPan = dragState.didPan;
+    dragState = null;
+    if (wasPan) return;
     if (visual.isAnimating || game.isGameOver || game.isLevelComplete) return;
+
     const tile = screenToTile(e.clientX, e.clientY);
     if (!tile) return;
+
+    // Safety guard while scouting: tapping one of the 8 illuminated squares around the Spaceman moves him;
+    // tapping far away safely recenters without accidentally moving him blind!
+    if (visual.isFreeLooking) {
+      if (cheb(tile, game.player) <= 1) {
+        recenterCamera();
+        if (tile.x === game.player.x && tile.y === game.player.y) executeStep(0, 0);
+        else executeStep(tile.x - game.player.x, tile.y - game.player.y);
+      } else {
+        recenterCamera();
+      }
+      return;
+    }
+
     if (tile.x === game.player.x && tile.y === game.player.y) {
       executeStep(0, 0);
     } else {
       executeStep(Math.sign(tile.x - game.player.x), Math.sign(tile.y - game.player.y));
     }
   });
+  canvas.addEventListener('pointercancel', () => { dragState = null; });
+  canvas.addEventListener('pointerleave', () => { visual.hoverTile = null; });
 
   // Keyboard Controls
   window.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { helpOverlay.classList.remove('show'); return; }
-    if (helpOverlay.classList.contains('show')) return;
+    if (helpOverlay.classList.contains('show')) {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closeHelp(); }
+      return;
+    }
+    if (e.key === 'Escape' || e.key === 'Home' || e.key.toLowerCase() === 'h') {
+      recenterCamera();
+      return;
+    }
 
     if (e.key === 'Enter') {
       if (game.isLevelComplete) { document.getElementById('btnNextPlanet').click(); return; }
       if (game.isGameOver) { startNewGame(); return; }
     }
     if (visual.waitingLoop) { visual.waitingLoop = false; return; }
+
+    // Shift + Arrow keys pans map without moving Spaceman!
+    if (e.shiftKey && e.key.startsWith('Arrow')) {
+      e.preventDefault();
+      setFreeLooking(true);
+      const step = 4;
+      if (e.key === 'ArrowUp')    visual.camY = Math.max(0, visual.camY - step);
+      if (e.key === 'ArrowDown')  visual.camY = Math.min(ROWS, visual.camY + step);
+      if (e.key === 'ArrowLeft')  visual.camX = Math.max(0, visual.camX - step);
+      if (e.key === 'ArrowRight') visual.camX = Math.min(COLS, visual.camX + step);
+      return;
+    }
 
     const k = e.key.toLowerCase();
     const moveMap = {
@@ -1262,18 +1625,8 @@
     if (k === 'b' || k === 'f') { e.preventDefault(); executeEMP(); return; }
     if (k === 'l' || k === '+') { e.preventDefault(); triggerWaitLoop(); return; }
     if (k === 'r') { e.preventDefault(); startNewGame(); return; }
-    if (e.key === '=') {
-      visual.tileSize = Math.min(82, visual.tileSize + 4);
-      document.getElementById('zoomSlider').value = visual.tileSize;
-      document.getElementById('zoomVal').textContent = visual.tileSize + 'px';
-      return;
-    }
-    if (e.key === '-') {
-      visual.tileSize = Math.max(48, visual.tileSize - 4);
-      document.getElementById('zoomSlider').value = visual.tileSize;
-      document.getElementById('zoomVal').textContent = visual.tileSize + 'px';
-      return;
-    }
+    if (e.key === '=') { setZoom(Math.min(82, visual.tileSize + 4)); return; }
+    if (e.key === '-') { setZoom(Math.max(visual.isMobile ? 28 : 48, visual.tileSize - 4)); return; }
     if (moveMap[k]) {
       e.preventDefault();
       executeStep(moveMap[k][0], moveMap[k][1]);
@@ -1504,10 +1857,12 @@
       }
     }
 
-    // Smooth camera glide centered on Spaceman (Flat 0% Curve)
-    const lerp = Math.min(1, dt * 8.5);
-    visual.camX += ((visual.playerVx + 0.5) - visual.camX) * lerp;
-    visual.camY += ((visual.playerVy + 0.5) - visual.camY) * lerp;
+    // Smooth camera glide centered on Spaceman unless user is Free-Looking / scouting the map
+    if (!visual.isFreeLooking) {
+      const lerp = Math.min(1, dt * 8.5);
+      visual.camX += ((visual.playerVx + 0.5) - visual.camX) * lerp;
+      visual.camY += ((visual.playerVy + 0.5) - visual.camY) * lerp;
+    }
 
     const w = canvas.width, h = canvas.height;
     const dpr = w / Math.max(1, canvas.getBoundingClientRect().width);
@@ -1876,10 +2231,10 @@
     ctx.fillRect(0, 0, w, h);
 
     // 9. Off-Screen Sentinel Edge Threat Chevrons
-    const radarSize = Math.round(146 * dpr);
-    const radarPad = Math.round(16 * dpr);
+    const radarSize = Math.round((visual.isMobile ? 92 : 146) * dpr);
+    const radarPad = Math.round((visual.isMobile ? 10 : 16) * dpr);
     if (visual.showThreats) {
-      const margin = Math.round(20 * dpr);
+      const margin = Math.round((visual.isMobile ? 13 : 20) * dpr);
       for (const s of game.sentinels) {
         const sx = toScreenX(s.x + 0.5), sy = toScreenY(s.y + 0.5);
         if (sx >= 8 && sx <= w - 8 && sy >= 8 && sy <= h - 8) continue;
@@ -1891,73 +2246,82 @@
         const ty = Math.abs(dy) > 1e-4 ? ((dy > 0 ? h - margin : margin) - h * 0.5) / dy : 1e9;
         const t = Math.min(Math.abs(tx), Math.abs(ty));
         const ix = w * 0.5 + dx * t, iy = h * 0.5 + dy * t;
-        if (ix > w - radarSize - radarPad * 2.5 && iy > h - radarSize - radarPad * 3) continue;
+        if (visual.showRadar && ix > w - radarSize - radarPad * 2.5 && iy > h - radarSize - radarPad * 3) continue;
 
         const urg = Math.max(0.32, 1 - dist / 22);
         ctx.save(); ctx.translate(ix, iy); ctx.rotate(ang);
         ctx.fillStyle = `rgba(239, 68, 68, ${urg * 0.92})`;
-        const sz = 7 * dpr;
+        const sz = (visual.isMobile ? 5.2 : 7) * dpr;
         ctx.beginPath(); ctx.moveTo(sz, 0); ctx.lineTo(-sz * 0.7, -sz * 0.75); ctx.lineTo(-sz * 0.3, 0); ctx.lineTo(-sz * 0.7, sz * 0.75); ctx.closePath(); ctx.fill();
         ctx.restore();
       }
     }
 
-    // 10. Bottom-Right 50x50 Surface Radar Minimap
-    const mx = w - radarSize - radarPad, my = h - radarSize - radarPad;
-    ctx.save();
-    ctx.fillStyle = 'rgba(8, 13, 25, 0.90)';
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.62)';
-    ctx.lineWidth = 1.4 * dpr;
-    ctx.beginPath();
-    ctx.roundRect(mx - 8 * dpr, my - 23 * dpr, radarSize + 16 * dpr, radarSize + 31 * dpr, 8 * dpr);
-    ctx.fill(); ctx.stroke();
+    // 10. Bottom-Right 50x50 Surface Radar Minimap (OFF by default & smaller/translucent on mobile!)
+    if (visual.showRadar) {
+      const mx = w - radarSize - radarPad, my = h - radarSize - radarPad;
+      const op = visual.isMobile ? visual.radarOpacity : 0.90;
+      visual.lastRadarBox = { x: mx, y: my, size: radarSize };
+      ctx.save();
+      ctx.fillStyle = `rgba(8, 13, 25, ${op})`;
+      ctx.strokeStyle = `rgba(56, 189, 248, ${Math.min(0.85, op + 0.22)})`;
+      ctx.lineWidth = (visual.isMobile ? 1.1 : 1.4) * dpr;
+      const headH = (visual.isMobile ? 16 : 23) * dpr;
+      const boxPad = (visual.isMobile ? 5 : 8) * dpr;
+      ctx.beginPath();
+      ctx.roundRect(mx - boxPad, my - headH, radarSize + boxPad * 2, radarSize + headH + boxPad, 8 * dpr);
+      ctx.fill(); ctx.stroke();
 
-    ctx.font = `700 ${Math.round(10 * dpr)}px ui-monospace, monospace`;
-    ctx.fillStyle = '#7dd3fc'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.fillText('50×50 SURFACE RADAR', mx, my - 8 * dpr);
-    ctx.fillStyle = '#f87171'; ctx.textAlign = 'right';
-    ctx.fillText(String(game.sentinels.length), mx + radarSize, my - 8 * dpr);
+      ctx.font = `700 ${Math.round((visual.isMobile ? 8.5 : 10) * dpr)}px ui-monospace, monospace`;
+      ctx.fillStyle = `rgba(125, 211, 252, ${Math.min(0.96, op + 0.35)})`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(visual.isMobile ? '50×50 RADAR' : '50×50 SURFACE RADAR', mx, my - (visual.isMobile ? 5 : 8) * dpr);
+      ctx.fillStyle = `rgba(248, 113, 113, ${Math.min(0.96, op + 0.35)})`; ctx.textAlign = 'right';
+      ctx.fillText(String(game.sentinels.length), mx + radarSize, my - (visual.isMobile ? 5 : 8) * dpr);
 
-    // Sector grid
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)'; ctx.lineWidth = 0.7 * dpr;
-    for (let i = 5; i < COLS; i += 5) {
-      const p = (i / COLS) * radarSize;
-      ctx.beginPath(); ctx.moveTo(mx + p, my); ctx.lineTo(mx + p, my + radarSize); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(mx, my + p); ctx.lineTo(mx + radarSize, my + p); ctx.stroke();
+      // Sector grid
+      const step = visual.isMobile ? 10 : 5;
+      ctx.strokeStyle = `rgba(56, 189, 248, ${Math.min(0.22, op * 0.35)})`; ctx.lineWidth = 0.7 * dpr;
+      for (let i = step; i < COLS; i += step) {
+        const p = (i / COLS) * radarSize;
+        ctx.beginPath(); ctx.moveTo(mx + p, my); ctx.lineTo(mx + p, my + radarSize); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(mx, my + p); ctx.lineTo(mx + radarSize, my + p); ctx.stroke();
+      }
+      ctx.strokeStyle = `rgba(251, 146, 60, ${Math.min(0.75, op + 0.18)})`; ctx.lineWidth = 1.0 * dpr;
+      ctx.strokeRect(mx, my, radarSize, radarSize);
+
+      // Debris, Pickups, Sentinels
+      const dot = (visual.isMobile ? 1.8 : 2.3) * dpr;
+      ctx.fillStyle = '#f59e0b';
+      for (const d of game.debris) ctx.fillRect(mx + (d.x / COLS) * radarSize - dot * 0.5, my + (d.y / ROWS) * radarSize - dot * 0.5, dot, dot);
+      for (const pk of game.pickups) {
+        ctx.fillStyle = pk.kind === 'deuterium' ? '#3b82f6' : pk.kind === 'extraLife' ? '#4ade80' : '#38bdf8';
+        ctx.beginPath(); ctx.arc(mx + ((pk.x + 0.5) / COLS) * radarSize, my + ((pk.y + 0.5) / ROWS) * radarSize, (visual.isMobile ? 1.5 : 2.0) * dpr, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#ef4444';
+      for (const s of activeSentinels) {
+        ctx.beginPath(); ctx.arc(mx + ((s.vx + 0.5) / COLS) * radarSize, my + ((s.vy + 0.5) / ROWS) * radarSize, (visual.isMobile ? 1.6 : 2.0) * dpr, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Live Zoomed Viewport Box
+      const vx0 = Math.max(0, visual.camX - (w * 0.5) / ts);
+      const vy0 = Math.max(0, visual.camY - (h * 0.5) / ts);
+      const vx1 = Math.min(COLS, visual.camX + (w * 0.5) / ts);
+      const vy1 = Math.min(ROWS, visual.camY + (h * 0.5) / ts);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.80)';
+      ctx.lineWidth = 1.1 * dpr;
+      ctx.fillRect(mx + (vx0 / COLS) * radarSize, my + (vy0 / ROWS) * radarSize, ((vx1 - vx0) / COLS) * radarSize, ((vy1 - vy0) / ROWS) * radarSize);
+      ctx.strokeRect(mx + (vx0 / COLS) * radarSize, my + (vy0 / ROWS) * radarSize, ((vx1 - vx0) / COLS) * radarSize, ((vy1 - vy0) / ROWS) * radarSize);
+
+      // Player Dot
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.2 * dpr;
+      ctx.beginPath();
+      ctx.arc(mx + ((visual.playerVx + 0.5) / COLS) * radarSize, my + ((visual.playerVy + 0.5) / ROWS) * radarSize, (visual.isMobile ? 2.2 : 2.8) * dpr, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    } else {
+      visual.lastRadarBox = null;
     }
-    ctx.strokeStyle = 'rgba(251, 146, 60, 0.65)'; ctx.lineWidth = 1.1 * dpr;
-    ctx.strokeRect(mx, my, radarSize, radarSize);
-
-    // Debris, Pickups, Sentinels
-    const dot = 2.3 * dpr;
-    ctx.fillStyle = '#f59e0b';
-    for (const d of game.debris) ctx.fillRect(mx + (d.x / COLS) * radarSize - dot * 0.5, my + (d.y / ROWS) * radarSize - dot * 0.5, dot, dot);
-    for (const pk of game.pickups) {
-      ctx.fillStyle = pk.kind === 'deuterium' ? '#3b82f6' : pk.kind === 'extraLife' ? '#4ade80' : '#38bdf8';
-      ctx.beginPath(); ctx.arc(mx + ((pk.x + 0.5) / COLS) * radarSize, my + ((pk.y + 0.5) / ROWS) * radarSize, 2.0 * dpr, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.fillStyle = '#ef4444';
-    for (const s of activeSentinels) {
-      ctx.beginPath(); ctx.arc(mx + ((s.vx + 0.5) / COLS) * radarSize, my + ((s.vy + 0.5) / ROWS) * radarSize, 2.0 * dpr, 0, Math.PI * 2); ctx.fill();
-    }
-
-    // Live Zoomed Viewport Box
-    const vx0 = Math.max(0, visual.camX - (w * 0.5) / ts);
-    const vy0 = Math.max(0, visual.camY - (h * 0.5) / ts);
-    const vx1 = Math.min(COLS, visual.camX + (w * 0.5) / ts);
-    const vy1 = Math.min(ROWS, visual.camY + (h * 0.5) / ts);
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
-    ctx.strokeStyle = 'rgba(186, 230, 253, 0.80)';
-    ctx.lineWidth = 1.1 * dpr;
-    ctx.fillRect(mx + (vx0 / COLS) * radarSize, my + (vy0 / ROWS) * radarSize, ((vx1 - vx0) / COLS) * radarSize, ((vy1 - vy0) / ROWS) * radarSize);
-    ctx.strokeRect(mx + (vx0 / COLS) * radarSize, my + (vy0 / ROWS) * radarSize, ((vx1 - vx0) / COLS) * radarSize, ((vy1 - vy0) / ROWS) * radarSize);
-
-    // Player Dot
-    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.3 * dpr;
-    ctx.beginPath();
-    ctx.arc(mx + ((visual.playerVx + 0.5) / COLS) * radarSize, my + ((visual.playerVy + 0.5) / ROWS) * radarSize, 2.8 * dpr, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    ctx.restore();
 
     requestAnimationFrame(loop);
   }

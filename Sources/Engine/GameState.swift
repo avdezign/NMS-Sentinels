@@ -161,7 +161,17 @@ public final class GameState {
     public static let boardRows = 50
     public static let jetpackMinDistance = 2
     public static let jetpackMaxDistance = 15
-    public static let jetpackChargesPerLevel = 3
+    public static let jetpackMaxEarly = 3
+    public static let jetpackMaxLate = 2
+    public static let jetpackReductionLevel = 5
+
+    public var maxJetpackCharges: Int {
+        Self.maxJetpackCharges(forLevel: level)
+    }
+
+    public static func maxJetpackCharges(forLevel lvl: Int) -> Int {
+        lvl >= jetpackReductionLevel ? jetpackMaxLate : jetpackMaxEarly
+    }
 
     public private(set) var mode: GameMode
     public private(set) var level: Int = 1
@@ -218,7 +228,7 @@ public final class GameState {
         }
         level = 1
         score = 0
-        jetpackCharges = Self.jetpackChargesPerLevel
+        jetpackCharges = Self.maxJetpackCharges(forLevel: 1)
         empCharges = 1
         shieldCharges = 0
         extraLives = 0
@@ -254,22 +264,21 @@ public final class GameState {
         self.isGameOver = false
         self.lastDeathReason = nil
 
+        let jetCap = Self.maxJetpackCharges(forLevel: lvl)
         if mode == .classic {
-            jetpackCharges = Self.jetpackChargesPerLevel
+            jetpackCharges = jetCap
             empCharges = 1
             shieldCharges = 0
             extraLives = 0
         } else {
             if !carryOverResources {
-                jetpackCharges = Self.jetpackChargesPerLevel
+                jetpackCharges = jetCap
                 empCharges = 1
                 shieldCharges = 0
                 extraLives = 0
             } else {
-                // Guarantee at least 3 Jetpack charges and 1 EMP charge entering a new level
-                if jetpackCharges < Self.jetpackChargesPerLevel {
-                    jetpackCharges = Self.jetpackChargesPerLevel
-                }
+                // Refill Jetpack to the level cap (max 3 on L1-4, max 2 on L5+) and never exceed cap
+                jetpackCharges = jetCap
                 if empCharges < 1 { empCharges = 1 }
             }
         }
@@ -361,7 +370,7 @@ public final class GameState {
         }
         self.debris = debris.enumerated().map { DebrisEntity(pos: $0.element, seed: $0.offset + 1) }
         self.pickups = pickups.map { PickupEntity(pos: $0.0, kind: $0.1) }
-        self.jetpackCharges = jetpackCharges
+        self.jetpackCharges = min(Self.maxJetpackCharges(forLevel: level), jetpackCharges)
         self.empCharges = empCharges
         self.shieldCharges = shieldCharges
         self.extraLives = extraLives
@@ -543,7 +552,7 @@ public final class GameState {
             case .extraLife:
                 extraLives += 1
             case .deuteriumPlant:
-                jetpackCharges += 1
+                jetpackCharges = min(maxJetpackCharges, jetpackCharges + 1)
             }
         }
     }

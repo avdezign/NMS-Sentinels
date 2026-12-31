@@ -20,8 +20,8 @@ public final class PlanetScene: SKScene {
     public weak var gameDelegate: PlanetSceneDelegate?
     public let gameState: GameState
 
-    // User-tunable visual settings (0% flat curve, always zoomed in!)
-    public var zoomTilePixels: CGFloat = 62.0 {
+    // User-tunable visual settings (0% flat curve, always zoomed in; starts at widest/minimum zoom!)
+    public var zoomTilePixels: CGFloat = 48.0 {
         didSet { updateCameraScale() }
     }
     public var gridOpacity: CGFloat = 0.32 {
@@ -72,6 +72,10 @@ public final class PlanetScene: SKScene {
     private var pickupNodes: [UUID: SKNode] = [:]
 
     private var hoverTile: GridPos? = nil
+    public private(set) var isFreeLooking: Bool = false
+    private var dragStartWinPt: CGPoint? = nil
+    private var dragStartCamPt: CGPoint = .zero
+    private var didDragPan: Bool = false
     private var isAnimatingTurn: Bool = false
     private var isWaitingLoop: Bool = false
     private var waitTimer: TimeInterval = 0
@@ -543,6 +547,7 @@ public final class PlanetScene: SKScene {
         rebuildMovementPad()
 
         if snapCamera {
+            isFreeLooking = false
             camNode.position = heroPt
         }
         updateCameraScale()
@@ -967,7 +972,40 @@ public final class PlanetScene: SKScene {
         gameDelegate?.sceneDidUpdateViewport(gridRect: gridRect, edgeThreats: threats)
     }
 
-    // MARK: - Player Input (Mouse & Keyboard)
+    // MARK: - Free-Look / Map Scouting Camera Controls
+
+    public func recenterCamera() {
+        if isFreeLooking {
+            isFreeLooking = false
+            gameDelegate?.sceneDidUpdateHUD()
+        }
+    }
+
+    public func panCameraToGrid(gx: CGFloat, gy: CGFloat) {
+        let ts = Self.baseTileSize
+        let boardW = CGFloat(GameState.boardCols) * ts
+        let boardH = CGFloat(GameState.boardRows) * ts
+        let wx = max(0, min(boardW, gx * ts))
+        let wy = max(0, min(boardH, (CGFloat(GameState.boardRows) - gy) * ts))
+        isFreeLooking = true
+        camNode.position = CGPoint(x: wx, y: wy)
+        publishViewportMetrics()
+        gameDelegate?.sceneDidUpdateHUD()
+    }
+
+    private func panCameraBy(dxWorld: CGFloat, dyWorld: CGFloat) {
+        let ts = Self.baseTileSize
+        let boardW = CGFloat(GameState.boardCols) * ts
+        let boardH = CGFloat(GameState.boardRows) * ts
+        isFreeLooking = true
+        let nx = max(0, min(boardW, camNode.position.x + dxWorld))
+        let ny = max(0, min(boardH, camNode.position.y + dyWorld))
+        camNode.position = CGPoint(x: nx, y: ny)
+        publishViewportMetrics()
+        gameDelegate?.sceneDidUpdateHUD()
+    }
+
+    // MARK: - Player Input (Mouse Drag-to-Look, Click-to-Move & Keyboard)
 
     public override func mouseMoved(with event: NSEvent) {
         let pt = event.location(in: self)
@@ -979,15 +1017,62 @@ public final class PlanetScene: SKScene {
     }
 
     public override func mouseDown(with event: NSEvent) {
-        guard !isAnimatingTurn else { return }
         if isWaitingLoop {
             isWaitingLoop = false
-            return
         }
-        guard !gameState.isGameOver && !gameState.isLevelComplete else { return }
+        dragStartWinPt = event.locationInWindow
+        dragStartCamPt = camNode.position
+        didDragPan = false
+    }
+
+    public override func mouseDragged(with event: NSEvent) {
+        guard let start = dragStartWinPt else { return }
+        let cur = event.locationInWindow
+        let dx = cur.x - start.x
+        let dy = cur.y - start.y
+        if !didDragPan && hypot(dx, dy) > 8.0 {
+            didDragPan = true
+            isFreeLooking = true
+            gameDelegate?.sceneDidUpdateHUD()
+        }
+        if didDragPan {
+            let s = camNode.xScale
+            let ts = Self.baseTileSize
+            let boardW = CGFloat(GameState.boardCols) * ts
+            let boardH = CGFloat(GameState.boardRows) * ts
+            let nx = max(0, min(boardW, dragStartCamPt.x - dx * s))
+            let ny = max(0, min(boardH, dragStartCamPt.y - dy * s))
+            camNode.position = CGPoint(x: nx, y: ny)
+            publishViewportMetrics()
+        }
+    }
+
+    public override func mouseUp(with event: NSEvent) {
+        defer {
+            dragStartWinPt = nil
+            didDragPan = false
+        }
+        if didDragPan { return }
+        guard !isAnimatingTurn && !gameState.isGameOver && !gameState.isLevelComplete else { return }
 
         let pt = event.location(in: self)
         guard let clicked = gridPos(for: pt) else { return }
+
+        // While scouting the map, prevent accidental blind moves far away:
+        // clicking one of the 8 tiles around the Spaceman moves him; clicking elsewhere recenters safely!
+        if isFreeLooking {
+            if clicked.chebyshevDistance(to: gameState.playerPos) <= 1 {
+                recenterCamera()
+                if clicked == gameState.playerPos {
+                    triggerStep(dx: 0, dy: 0)
+                } else {
+                    triggerStep(dx: clicked.x - gameState.playerPos.x, dy: clicked.y - gameState.playerPos.y)
+                }
+            } else {
+                recenterCamera()
+            }
+            return
+        }
 
         if clicked == gameState.playerPos {
             triggerStep(dx: 0, dy: 0)
@@ -1005,6 +1090,7 @@ public final class PlanetScene: SKScene {
     public func handleKeyEvent(_ event: NSEvent) {
         let keyCode = event.keyCode
         let chars = event.charactersIgnoringModifiers?.lowercased() ?? ""
+        let isShift = event.modifierFlags.contains(.shift)
 
         // Allow Enter/Return to warp to next planet when level cleared, or restart on Game Over
         if keyCode == 36 || keyCode == 76 {
@@ -1017,9 +1103,27 @@ public final class PlanetScene: SKScene {
             }
         }
 
+        // Esc or H or Home recenters camera from Free-Look scouting
+        if keyCode == 53 || keyCode == 115 || chars == "h" {
+            recenterCamera()
+            return
+        }
+
         if isWaitingLoop {
             isWaitingLoop = false
             return
+        }
+
+        // Shift + Arrow keys pans camera around the 50x50 map without moving the Spaceman!
+        let panStep = Self.baseTileSize * 4.0
+        if isShift {
+            switch keyCode {
+            case 126: panCameraBy(dxWorld: 0, dyWorld: panStep); return
+            case 125: panCameraBy(dxWorld: 0, dyWorld: -panStep); return
+            case 123: panCameraBy(dxWorld: -panStep, dyWorld: 0); return
+            case 124: panCameraBy(dxWorld: panStep, dyWorld: 0); return
+            default: break
+            }
         }
 
         // Arrow keys (orthogonal)
@@ -1056,6 +1160,7 @@ public final class PlanetScene: SKScene {
 
     public func triggerStep(dx: Int, dy: Int) {
         guard !isAnimatingTurn && !gameState.isGameOver && !gameState.isLevelComplete else { return }
+        recenterCamera()
         let outcome = gameState.performStep(dx: dx, dy: dy)
         guard outcome.didAct else { return }
         SoundEngine.shared.play(.step)
@@ -1064,6 +1169,7 @@ public final class PlanetScene: SKScene {
 
     public func triggerEMPBlast() {
         guard !isAnimatingTurn && !gameState.isGameOver && !gameState.isLevelComplete else { return }
+        recenterCamera()
         guard gameState.empCharges > 0 else {
             gameDelegate?.sceneDidTriggerStatusMessage("No EMP charges remaining!", isWarning: true)
             return
@@ -1076,6 +1182,7 @@ public final class PlanetScene: SKScene {
 
     public func triggerJetpackJump() {
         guard !isAnimatingTurn && !gameState.isGameOver && !gameState.isLevelComplete else { return }
+        recenterCamera()
         guard gameState.jetpackCharges > 0 else {
             gameDelegate?.sceneDidTriggerStatusMessage("No Jetpack fuel! Find a blue Deuterium plant.", isWarning: true)
             return
@@ -1088,6 +1195,7 @@ public final class PlanetScene: SKScene {
 
     public func triggerWaitLoop() {
         guard !isAnimatingTurn && !gameState.isGameOver && !gameState.isLevelComplete else { return }
+        recenterCamera()
         if gameState.mode == .hybrid && !gameState.isSafeToWaitOneTurn() {
             gameDelegate?.sceneDidTriggerStatusMessage("Sentinel adjacent — unsafe to Wait!", isWarning: true)
             return
@@ -1198,7 +1306,12 @@ public final class PlanetScene: SKScene {
     private func animateSentinelsAndEffects(_ outcome: TurnOutcome) {
         if let picked = outcome.pickedUp {
             SoundEngine.shared.play(.pickup)
-            let label = picked == .deuteriumPlant ? "+Deuterium (+1 Jetpack)" : "+\(picked.rawValue)"
+            let label: String
+            if picked == .deuteriumPlant {
+                label = "+Deuterium (\(gameState.jetpackCharges)/\(gameState.maxJetpackCharges) Jetpack)"
+            } else {
+                label = "+\(picked.rawValue)"
+            }
             let col: NSColor = picked == .deuteriumPlant ? NSColor(calibratedRed: 0.42, green: 0.78, blue: 1.0, alpha: 1) : .systemCyan
             spawnFloatingText(label, at: worldPoint(for: outcome.playerTo), color: col)
         }
@@ -1410,15 +1523,17 @@ public final class PlanetScene: SKScene {
         lastUpdateTime = currentTime
         elapsedTime += dt
 
-        // Smooth camera follow centered on hero (world glides smoothly underneath you!)
-        let targetCam = heroContainer.position
-        let lerp = CGFloat(min(1.0, dt * 8.5))
-        let newX = camNode.position.x + (targetCam.x - camNode.position.x) * lerp
-        let newY = camNode.position.y + (targetCam.y - camNode.position.y) * lerp
-        let moved = hypot(newX - camNode.position.x, newY - camNode.position.y) > 0.25
-        camNode.position = CGPoint(x: newX, y: newY)
-        if moved {
-            publishViewportMetrics()
+        // Smooth camera follow centered on hero unless user is Free-Looking / scouting the map
+        if !isFreeLooking {
+            let targetCam = heroContainer.position
+            let lerp = CGFloat(min(1.0, dt * 8.5))
+            let newX = camNode.position.x + (targetCam.x - camNode.position.x) * lerp
+            let newY = camNode.position.y + (targetCam.y - camNode.position.y) * lerp
+            let moved = hypot(newX - camNode.position.x, newY - camNode.position.y) > 0.25
+            camNode.position = CGPoint(x: newX, y: newY)
+            if moved {
+                publishViewportMetrics()
+            }
         }
 
         // Subtle Sentinel hover bobbing

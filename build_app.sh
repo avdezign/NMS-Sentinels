@@ -159,7 +159,10 @@ cat > "${CONTENTS}/Info.plist" << 'EOF'
 </plist>
 EOF
 
-xattr -dr com.apple.FinderInfo "${APP_BUNDLE}" 2>/dev/null || true
-xattr -dr com.apple.ResourceFork "${APP_BUNDLE}" 2>/dev/null || true
-codesign --force --deep --sign - "${APP_BUNDLE}"
+rm -rf /tmp/NMSSentinelsStage && mkdir -p /tmp/NMSSentinelsStage
+ditto --norsrc "${APP_BUNDLE}" "/tmp/NMSSentinelsStage/${APP_NAME}.app"
+xattr -cr "/tmp/NMSSentinelsStage/${APP_NAME}.app"
+codesign --force --deep --sign - "/tmp/NMSSentinelsStage/${APP_NAME}.app"
+rm -rf "${APP_BUNDLE}"
+ditto --norsrc "/tmp/NMSSentinelsStage/${APP_NAME}.app" "${APP_BUNDLE}"
 echo "Build complete: ${APP_BUNDLE}"

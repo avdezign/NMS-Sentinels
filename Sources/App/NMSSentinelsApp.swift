@@ -12,6 +12,7 @@ public final class GameController: ObservableObject, PlanetSceneDelegate {
     @Published public var highScore: Int = 0
     @Published public var sentinelsRemaining: Int = 0
     @Published public var jetpackCharges: Int = 3
+    @Published public var maxJetpackCharges: Int = 3
     @Published public var empCharges: Int = 1
     @Published public var shieldCharges: Int = 0
     @Published public var extraLives: Int = 0
@@ -22,6 +23,7 @@ public final class GameController: ObservableObject, PlanetSceneDelegate {
     @Published public var biomeTitle: String = "Atlas Volcanic Basalt"
     @Published public var isGameOver: Bool = false
     @Published public var isLevelComplete: Bool = false
+    @Published public var isFreeLooking: Bool = false
     @Published public var deathReason: String? = nil
 
     @Published public var sentinelsSnapshot: [SentinelEntity] = []
@@ -30,7 +32,7 @@ public final class GameController: ObservableObject, PlanetSceneDelegate {
     @Published public var viewportGridRect: CGRect = .zero
     @Published public var edgeThreats: [EdgeThreatIndicator] = []
 
-    @Published public var zoomPixels: Double = 62.0 {
+    @Published public var zoomPixels: Double = 48.0 {
         didSet { scene.zoomTilePixels = CGFloat(zoomPixels) }
     }
     @Published public var gridOpacityPct: Double = 32.0 {
@@ -65,6 +67,7 @@ public final class GameController: ObservableObject, PlanetSceneDelegate {
         highScore = state.currentHighScore
         sentinelsRemaining = state.sentinels.count
         jetpackCharges = state.jetpackCharges
+        maxJetpackCharges = state.maxJetpackCharges
         empCharges = state.empCharges
         shieldCharges = state.shieldCharges
         extraLives = state.extraLives
@@ -76,6 +79,7 @@ public final class GameController: ObservableObject, PlanetSceneDelegate {
         biomeTitle = b.biomeTitle
         isGameOver = state.isGameOver
         isLevelComplete = state.isLevelComplete
+        isFreeLooking = scene.isFreeLooking
         deathReason = state.lastDeathReason
         sentinelsSnapshot = state.sentinels
         debrisSnapshot = state.debris
@@ -161,6 +165,7 @@ public final class KeySKView: SKView {
 
 public struct ContentView: View {
     @StateObject private var controller = GameController()
+    @State private var showIntroOnLaunch = true
     @State private var showHelp = false
 
     public init() {}
@@ -190,9 +195,30 @@ public struct ContentView: View {
                 )
                 .allowsHitTesting(false)
 
-                // Toast Notification Banner
-                if let msg = controller.toastMessage {
-                    VStack {
+                // Toast Notification Banner & Free-Look Scouting Pill
+                VStack(spacing: 8) {
+                    if controller.isFreeLooking {
+                        Button(action: { controller.scene.recenterCamera() }) {
+                            HStack(spacing: 8) {
+                                Text("SCOUTING MAP")
+                                    .font(.system(size: 11, weight: .heavy, design: .monospaced))
+                                    .foregroundColor(.orange)
+                                Text("•  Click to Recenter on Spaceman (H)")
+                                    .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                                    .foregroundColor(.white)
+                            }
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 7)
+                            .background(Color(red: 0.07, green: 0.10, blue: 0.18).opacity(0.94))
+                            .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.orange.opacity(0.85), lineWidth: 1.2))
+                            .cornerRadius(20)
+                            .shadow(color: .black.opacity(0.6), radius: 8)
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.top, 12)
+                    }
+
+                    if let msg = controller.toastMessage {
                         Text(msg)
                             .font(.system(size: 12, weight: .semibold, design: .monospaced))
                             .foregroundColor(.white)
@@ -208,13 +234,13 @@ public struct ContentView: View {
                                     .stroke(controller.toastIsWarning ? Color.red.opacity(0.8) : Color.cyan.opacity(0.75), lineWidth: 1)
                             )
                             .cornerRadius(6)
-                            .padding(.top, 14)
-                        Spacer()
+                            .padding(.top, controller.isFreeLooking ? 0 : 14)
+                            .allowsHitTesting(false)
                     }
-                    .allowsHitTesting(false)
+                    Spacer()
                 }
 
-                // Bottom-Right 50x50 Surface Radar Minimap
+                // Bottom-Right 50x50 Surface Radar Minimap (click/drag to scout!)
                 VStack {
                     Spacer()
                     HStack {
@@ -224,12 +250,24 @@ public struct ContentView: View {
                             sentinels: controller.sentinelsSnapshot,
                             debris: controller.debrisSnapshot,
                             pickups: controller.pickupsSnapshot,
-                            viewportRect: controller.viewportGridRect
+                            viewportRect: controller.viewportGridRect,
+                            onScoutPoint: { gx, gy in
+                                controller.scene.panCameraToGrid(gx: gx, gy: gy)
+                            }
                         )
                         .padding(14)
                     }
                 }
-                .allowsHitTesting(false)
+
+                // Fresh-Open Instructions Overlay (pops up automatically on app launch!)
+                if showIntroOnLaunch {
+                    ZStack {
+                        Color.black.opacity(0.62)
+                            .ignoresSafeArea()
+                        RulesHelpSheet(isPresented: $showIntroOnLaunch, isFirstLaunch: true)
+                            .shadow(color: .black.opacity(0.85), radius: 28)
+                    }
+                }
 
                 // Level Cleared Warp Overlay
                 if controller.isLevelComplete {
@@ -381,7 +419,7 @@ public struct ContentView: View {
         HStack(spacing: 14) {
             // Inventory Counters
             HStack(spacing: 12) {
-                resourceBadge("JETPACK", controller.jetpackCharges, .orange)
+                resourceCapBadge("JETPACK", controller.jetpackCharges, controller.maxJetpackCharges, .orange)
                 resourceBadge("EMP", controller.empCharges, .cyan)
                 if controller.mode == .hybrid {
                     resourceBadge("SHIELD", controller.shieldCharges, Color(red: 0.18, green: 0.86, blue: 0.96))
@@ -393,7 +431,7 @@ public struct ContentView: View {
 
             // Primary Action Buttons
             HStack(spacing: 10) {
-                actionButton("Jetpack (\(controller.jetpackCharges))", shortcut: "Space", color: .orange, disabled: controller.jetpackCharges <= 0) {
+                actionButton("Jetpack (\(controller.jetpackCharges)/\(controller.maxJetpackCharges))", shortcut: "Space", color: .orange, disabled: controller.jetpackCharges <= 0) {
                     controller.scene.triggerJetpackJump()
                 }
                 actionButton("EMP Blast (\(controller.empCharges))", shortcut: "B", color: .cyan, disabled: controller.empCharges <= 0) {
@@ -409,7 +447,7 @@ public struct ContentView: View {
 
             Spacer()
 
-            Text("Click adjacent tile or use Arrows / QWEASDZXC")
+            Text("Click tile to move • Drag map/radar to look around")
                 .font(.system(size: 11, design: .monospaced))
                 .foregroundColor(.gray)
         }
@@ -417,6 +455,23 @@ public struct ContentView: View {
         .padding(.vertical, 10)
         .background(Color(red: 0.06, green: 0.09, blue: 0.16))
         .overlay(Rectangle().frame(height: 1).foregroundColor(Color.cyan.opacity(0.22)), alignment: .top)
+    }
+
+    private func resourceCapBadge(_ title: String, _ count: Int, _ cap: Int, _ color: Color) -> some View {
+        HStack(spacing: 6) {
+            Circle().fill(color).frame(width: 8, height: 8)
+            Text(title)
+                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                .foregroundColor(.gray)
+            Text("\(count)/\(cap)")
+                .font(.system(size: 13, weight: .heavy, design: .monospaced))
+                .foregroundColor(count > 0 ? color : .gray.opacity(0.6))
+        }
+        .padding(.horizontal, 9)
+        .padding(.vertical, 5)
+        .background(Color.white.opacity(0.05))
+        .overlay(RoundedRectangle(cornerRadius: 5).stroke(color.opacity(count > 0 ? 0.5 : 0.18), lineWidth: 1))
+        .cornerRadius(5)
     }
 
     private func resourceBadge(_ title: String, _ count: Int, _ color: Color) -> some View {

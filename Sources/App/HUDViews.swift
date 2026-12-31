@@ -83,55 +83,93 @@ private struct DiamondShape: Shape {
 
 public struct RulesHelpSheet: View {
     @Binding public var isPresented: Bool
+    public var isFirstLaunch: Bool = false
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 AtlasDiamondBadge()
-                Text("NMS SENTINELS — FIELD GUIDE & CONTROLS")
-                    .font(.system(size: 15, weight: .bold, design: .monospaced))
-                    .foregroundColor(.white)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(isFirstLaunch ? "WELCOME TO NMS SENTINELS" : "NMS SENTINELS — FIELD GUIDE & CONTROLS")
+                        .font(.system(size: 15, weight: .heavy, design: .monospaced))
+                        .foregroundColor(.white)
+                    Text("Turn-Based 50×50 Planetary Survival — Lure Sentinels Into Crashing!")
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundColor(.cyan.opacity(0.9))
+                }
                 Spacer()
-                Button("Close") { isPresented = false }
-                    .keyboardShortcut(.cancelAction)
+                if !isFirstLaunch {
+                    Button("Close") { isPresented = false }
+                        .keyboardShortcut(.cancelAction)
+                }
             }
             Divider().background(Color.cyan.opacity(0.3))
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    guideSection("OBJECTIVE",
-                        "Outmaneuver relentless Sentinel drones across a 50×50 alien planetary surface. Lure Sentinels into colliding with each other to form smoking Debris Canisters, or into existing canisters. Clear every Sentinel to warp to the next planet biome."
+                VStack(alignment: .leading, spacing: 11) {
+                    quickStepCard(
+                        "1. MOVE TO LURE SENTINELS",
+                        "Click any of the 8 lit cyan squares around your Spaceman (or use Arrow keys / QWEASDZXC / Numpad) to step 1 tile. Click your Spaceman (or press S / 5 / .) to wait 1 turn. Every time you act, all Sentinels step 1 tile straight toward you.",
+                        Color.cyan
                     )
-                    guideSection("HOW SENTINELS MOVE",
-                        "Every time you take an action, all surviving Sentinels move 1 tile straight toward your Spaceman (orthogonally or diagonally). They never dodge each other or Debris Canisters."
+                    quickStepCard(
+                        "2. CRASH THEM INTO DEBRIS CANISTERS",
+                        "You cannot fight Sentinels directly—running into one kills you. Trick 2 or more Sentinels into stepping onto the same tile so they collide into smoking Debris Canisters, then lure others into the canisters! Clear every Sentinel to warp to the next alien planet.",
+                        Color.orange
                     )
-                    guideSection("ACTIONS & GEAR",
-                        "• Jetpack Jump (Space / T): Launches you to a random tile 2–15 squares away! Starts with 3 jumps per level. Landing directly on a Sentinel or Debris Canister kills you.\n• Deuterium-Rich Plant (Glowing Blue): Harvest on the surface to gain +1 Jetpack jump (Sentinels destroy them if they step on them first!).\n• EMP Blast (B / F): Fires a 3×3 shockwave destroying all adjacent Sentinels.\n• Wait / Last Stand (L): Hybrid waits safely until a Sentinel is 1 tile away; Classic commits to Last Stand.\n• Exosuit Shield (Hybrid): Automatically deflects a Sentinel that steps onto you."
-                    )
-                    guideSection("CONTROLS",
-                        "• Mouse: Click any of the 8 illuminated squares around the Spaceman (or further in that direction) to step. Click your Spaceman to wait 1 turn.\n• Keyboard: Arrow keys, Q/W/E/A/D/Z/X/C, or Numpad 1–9 (S / 5 / . = Wait 1 turn).\n• Zoom: Use the top Zoom slider or press + / - keys."
-                    )
-                    guideSection("HYBRID VS. CLASSIC MODE",
-                        "• Hybrid: On-board pickups (Exosuit Shield, EMP Core, Extra Suit Core) that Sentinels destroy if they reach them first; EMP leaves Debris Canisters; multi-crash bonus scoring (3 pts for 2-crash, 5 pts for 3+ crash, plus level bonus).\n• Classic: Pure vintage Daleks—no pickups, 1 EMP per level, Last Stand, 1 pt per Sentinel."
+                    quickStepCard(
+                        "3. SCOUT THE 50×50 MAP & USE YOUR GEAR",
+                        "• Look Around Map: Drag anywhere on the planet (or click/drag the 50×50 Radar, or hold Shift + Arrows) to scout without moving your Spaceman! Press H or click Recenter to snap back.\n• Jetpack Jump (Space / T): Launches you to a random tile 2–15 squares away (max 3 at any time; drops to max 2 from Level 5+; landing on a Sentinel or Debris Canister is fatal!).\n• Glowing Blue Deuterium Plant: Harvest on the surface to recharge +1 Jetpack jump up to your level cap (Sentinels destroy them if they step on them first!).\n• EMP Blast (B / F): Clears all 8 adjacent tiles.  • Wait / Last Stand (L): Hold position.\n• Hybrid vs. Classic: Hybrid adds Exosuit Shields, EMP Cores, Extra Suit Cores & multi-crash bonuses; Classic is pure vintage Daleks.",
+                        Color(red: 0.35, green: 0.65, blue: 1.0)
                     )
                 }
             }
+
+            HStack {
+                Spacer()
+                Button(action: { isPresented = false }) {
+                    Text(isFirstLaunch ? "START MISSION  ▶" : "BACK TO MISSION")
+                        .font(.system(size: 13, weight: .heavy, design: .monospaced))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 10)
+                        .background(
+                            LinearGradient(
+                                colors: [Color(red: 0.02, green: 0.52, blue: 0.78), Color(red: 0.14, green: 0.39, blue: 0.92)],
+                                startPoint: .leading, endPoint: .trailing
+                            )
+                        )
+                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.cyan.opacity(0.9), lineWidth: 1.2))
+                        .cornerRadius(8)
+                }
+                .buttonStyle(.plain)
+                .keyboardShortcut(.defaultAction)
+                Spacer()
+            }
+            .padding(.top, 4)
         }
-        .padding(20)
-        .frame(width: 560, height: 470)
+        .padding(22)
+        .frame(width: 590, height: 500)
         .background(Color(red: 0.06, green: 0.09, blue: 0.16))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.cyan.opacity(0.65), lineWidth: 1.5))
+        .cornerRadius(12)
         .foregroundColor(.white)
     }
 
-    private func guideSection(_ title: String, _ text: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+    private func quickStepCard(_ title: String, _ text: String, _ accent: Color) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
             Text(title)
-                .font(.system(size: 11, weight: .bold, design: .monospaced))
-                .foregroundColor(.cyan)
+                .font(.system(size: 11, weight: .heavy, design: .monospaced))
+                .foregroundColor(accent)
             Text(text)
-                .font(.system(size: 12.5))
-                .foregroundColor(.white.opacity(0.88))
+                .font(.system(size: 12.2))
+                .foregroundColor(.white.opacity(0.90))
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .padding(11)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(accent.opacity(0.10))
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(accent.opacity(0.32), lineWidth: 1))
+        .cornerRadius(8)
     }
 }

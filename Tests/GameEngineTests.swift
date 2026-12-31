@@ -210,6 +210,36 @@ do {
 
     let tUse = gs.performJetpackJump(forcedDestination: GridPos(25, 25))
     expect(tUse.didAct && tUse.wasJetpack && gs.jetpackCharges == 0, "Using Jetpack consumes 1 charge")
+
+    // Verify hard Jetpack cap of 3 on Levels 1..4 and 2 on Level 5+
+    gs.configureCustomBoard(
+        mode: .hybrid,
+        level: 4,
+        player: GridPos(20, 20),
+        sentinels: [GridPos(45, 45)],
+        pickups: [(GridPos(21, 20), .deuteriumPlant)],
+        jetpackCharges: 3
+    )
+    expect(gs.maxJetpackCharges == 3, "Level 4 max Jetpack cap is 3")
+    _ = gs.performStep(dx: 1, dy: 0)
+    expect(gs.jetpackCharges == 3, "Harvesting Deuterium at 3/3 on Level 4 never exceeds cap of 3")
+
+    // Level 5 reduces max Jetpack cap to 2
+    gs.setupLevel(level: 5, carryOverResources: true)
+    expect(gs.maxJetpackCharges == 2 && gs.jetpackCharges == 2, "Level 5 caps Jetpack charges at 2")
+
+    gs.configureCustomBoard(
+        mode: .hybrid,
+        level: 5,
+        player: GridPos(20, 20),
+        sentinels: [GridPos(45, 45)],
+        pickups: [(GridPos(21, 20), .deuteriumPlant), (GridPos(22, 20), .deuteriumPlant)],
+        jetpackCharges: 1
+    )
+    _ = gs.performStep(dx: 1, dy: 0)
+    expect(gs.jetpackCharges == 2, "Deuterium on Level 5 recharges from 1 to 2")
+    _ = gs.performStep(dx: 1, dy: 0)
+    expect(gs.jetpackCharges == 2, "Harvesting second Deuterium at 2/2 on Level 5 never exceeds cap of 2")
 }
 
 print("NMS Sentinels Engine Tests: \(passed) passed, \(failed) failed")

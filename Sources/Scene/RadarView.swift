@@ -6,6 +6,7 @@ public struct RadarView: View {
     public let debris: [DebrisEntity]
     public let pickups: [PickupEntity]
     public let viewportRect: CGRect
+    public var onScoutPoint: ((CGFloat, CGFloat) -> Void)?
 
     private let radarSize: CGFloat = 152
 
@@ -14,13 +15,15 @@ public struct RadarView: View {
         sentinels: [SentinelEntity],
         debris: [DebrisEntity],
         pickups: [PickupEntity],
-        viewportRect: CGRect
+        viewportRect: CGRect,
+        onScoutPoint: ((CGFloat, CGFloat) -> Void)? = nil
     ) {
         self.playerPos = playerPos
         self.sentinels = sentinels
         self.debris = debris
         self.pickups = pickups
         self.viewportRect = viewportRect
+        self.onScoutPoint = onScoutPoint
     }
 
     public var body: some View {
@@ -110,6 +113,15 @@ public struct RadarView: View {
             .frame(width: radarSize, height: radarSize)
             .background(Color(red: 0.03, green: 0.05, blue: 0.10))
             .cornerRadius(4)
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { val in
+                        let gx = max(0, min(CGFloat(GameState.boardCols), (val.location.x / radarSize) * CGFloat(GameState.boardCols)))
+                        let gy = max(0, min(CGFloat(GameState.boardRows), (val.location.y / radarSize) * CGFloat(GameState.boardRows)))
+                        onScoutPoint?(gx, gy)
+                    }
+            )
+            .help("Click or drag on the radar to scout anywhere on the 50×50 map")
         }
         .padding(9)
         .frame(width: radarSize + 18)
