@@ -82,6 +82,7 @@ public enum PickupKind: String, CaseIterable, Codable, Sendable {
     case shield = "Exosuit Shield"
     case emp = "EMP Core"
     case extraLife = "Suit Core"
+    case deuteriumPlant = "Deuterium Plant"
 }
 
 public struct SentinelEntity: Identifiable, Equatable, Sendable {
@@ -158,6 +159,9 @@ public struct TurnOutcome: Sendable {
 public final class GameState {
     public static let boardCols = 50
     public static let boardRows = 50
+    public static let jetpackMinDistance = 2
+    public static let jetpackMaxDistance = 15
+    public static let jetpackChargesPerLevel = 3
 
     public private(set) var mode: GameMode
     public private(set) var level: Int = 1
@@ -172,6 +176,7 @@ public final class GameState {
     public private(set) var debris: [DebrisEntity] = []
     public private(set) var pickups: [PickupEntity] = []
 
+    public private(set) var jetpackCharges: Int = 3
     public private(set) var empCharges: Int = 1
     public private(set) var shieldCharges: Int = 0
     public private(set) var extraLives: Int = 0
@@ -213,6 +218,7 @@ public final class GameState {
         }
         level = 1
         score = 0
+        jetpackCharges = Self.jetpackChargesPerLevel
         empCharges = 1
         shieldCharges = 0
         extraLives = 0
@@ -249,16 +255,21 @@ public final class GameState {
         self.lastDeathReason = nil
 
         if mode == .classic {
+            jetpackCharges = Self.jetpackChargesPerLevel
             empCharges = 1
             shieldCharges = 0
             extraLives = 0
         } else {
             if !carryOverResources {
+                jetpackCharges = Self.jetpackChargesPerLevel
                 empCharges = 1
                 shieldCharges = 0
                 extraLives = 0
             } else {
-                // Guarantee at least 1 EMP charge entering a new level
+                // Guarantee at least 3 Jetpack charges and 1 EMP charge entering a new level
+                if jetpackCharges < Self.jetpackChargesPerLevel {
+                    jetpackCharges = Self.jetpackChargesPerLevel
+                }
                 if empCharges < 1 { empCharges = 1 }
             }
         }
@@ -296,22 +307,31 @@ public final class GameState {
             }
         }
 
-        // Spawn collectible pickups in Hybrid Mode
+        // Spawn glowing blue Deuterium-rich plants (+1 Jetpack) in both modes, plus Hybrid pickups
+        var kindsToSpawn: [PickupKind] = [.deuteriumPlant, .deuteriumPlant]
         if mode == .hybrid {
-            var kindsToSpawn: [PickupKind] = [.shield, .emp]
+            kindsToSpawn.append(.deuteriumPlant)
+            kindsToSpawn.append(contentsOf: [.shield, .emp])
             if lvl >= 2 { kindsToSpawn.append(.emp) }
             if lvl % 2 == 0 { kindsToSpawn.append(.extraLife) }
             if lvl >= 3 { kindsToSpawn.append(.shield) }
+        }
 
-            for kind in kindsToSpawn {
-                for _ in 0..<400 {
-                    // Bias first 2 pickups closer to mid-field so player can spot and race Sentinels for them
-                    let p = GridPos(Int.random(in: 4..<(Self.boardCols - 4)), Int.random(in: 4..<(Self.boardRows - 4)))
-                    if p.chebyshevDistance(to: playerPos) >= 3 && !occupied.contains(p) {
-                        occupied.insert(p)
-                        pickups.append(PickupEntity(pos: p, kind: kind))
-                        break
-                    }
+        for (idx, kind) in kindsToSpawn.enumerated() {
+            for _ in 0..<400 {
+                // Place the first Deuterium plant near the starting zone so players spot it right away
+                let p: GridPos
+                if idx == 0 {
+                    let rx = Int.random(in: max(2, playerPos.x - 10)...min(Self.boardCols - 3, playerPos.x + 10))
+                    let ry = Int.random(in: max(2, playerPos.y - 10)...min(Self.boardRows - 3, playerPos.y + 10))
+                    p = GridPos(rx, ry)
+                } else {
+                    p = GridPos(Int.random(in: 3..<(Self.boardCols - 3)), Int.random(in: 3..<(Self.boardRows - 3)))
+                }
+                if p.chebyshevDistance(to: playerPos) >= 3 && !occupied.contains(p) {
+                    occupied.insert(p)
+                    pickups.append(PickupEntity(pos: p, kind: kind))
+                    break
                 }
             }
         }
@@ -326,6 +346,7 @@ public final class GameState {
         sentinels: [GridPos],
         debris: [GridPos] = [],
         pickups: [(GridPos, PickupKind)] = [],
+        jetpackCharges: Int = 3,
         empCharges: Int = 1,
         shieldCharges: Int = 0,
         extraLives: Int = 0
@@ -340,6 +361,7 @@ public final class GameState {
         }
         self.debris = debris.enumerated().map { DebrisEntity(pos: $0.element, seed: $0.offset + 1) }
         self.pickups = pickups.map { PickupEntity(pos: $0.0, kind: $0.1) }
+        self.jetpackCharges = jetpackCharges
         self.empCharges = empCharges
         self.shieldCharges = shieldCharges
         self.extraLives = extraLives
@@ -462,21 +484,27 @@ public final class GameState {
         return outcome
     }
 
-    /// Always-random Jetpack Jump! If you land on a Sentinel (or Debris Canister), you die immediately.
+    /// Random Jetpack Jump limited to 2..15 squares away, consuming 1 Jetpack charge (3/level + Deuterium plants).
+    /// Landing directly on a Sentinel or Debris Canister kills you immediately!
     @discardableResult
     public func performJetpackJump(forcedDestination: GridPos? = nil) -> TurnOutcome {
         var outcome = TurnOutcome(playerPos: playerPos)
-        guard !isGameOver && !isLevelComplete else { return outcome }
+        guard !isGameOver && !isLevelComplete && jetpackCharges > 0 else { return outcome }
 
         var dest: GridPos
         if let forced = forcedDestination, isInsideBoard(forced) {
             dest = forced
         } else {
+            let minX = max(0, playerPos.x - Self.jetpackMaxDistance)
+            let maxX = min(Self.boardCols - 1, playerPos.x + Self.jetpackMaxDistance)
+            let minY = max(0, playerPos.y - Self.jetpackMaxDistance)
+            let maxY = min(Self.boardRows - 1, playerPos.y + Self.jetpackMaxDistance)
             repeat {
-                dest = GridPos(Int.random(in: 0..<Self.boardCols), Int.random(in: 0..<Self.boardRows))
-            } while dest == playerPos
+                dest = GridPos(Int.random(in: minX...maxX), Int.random(in: minY...maxY))
+            } while dest.chebyshevDistance(to: playerPos) < Self.jetpackMinDistance
         }
 
+        jetpackCharges -= 1
         playerFacing = Direction8.nearest(dx: Double(dest.x - playerPos.x), dy: Double(dest.y - playerPos.y))
         playerPos = dest
         turnCount += 1
@@ -504,7 +532,6 @@ public final class GameState {
     // MARK: - Sentinel Pursuit & Collision Resolution
 
     private func collectPickupIfPresent(at pos: GridPos, outcome: inout TurnOutcome) {
-        guard mode == .hybrid else { return }
         if let idx = pickups.firstIndex(where: { $0.pos == pos }) {
             let item = pickups.remove(at: idx)
             outcome.pickedUp = item.kind
@@ -515,6 +542,8 @@ public final class GameState {
                 empCharges += 1
             case .extraLife:
                 extraLives += 1
+            case .deuteriumPlant:
+                jetpackCharges += 1
             }
         }
     }
@@ -587,8 +616,8 @@ public final class GameState {
             let survivor = group[0]
             survivingSentinels.append(survivor)
 
-            // Sentinels eat/destroy pickups they land on!
-            if mode == .hybrid, let pIdx = pickups.firstIndex(where: { $0.pos == pos }) {
+            // Sentinels eat/destroy pickups (including Deuterium plants) they land on!
+            if let pIdx = pickups.firstIndex(where: { $0.pos == pos }) {
                 pickups.remove(at: pIdx)
                 outcome.destroyedPickups.append(pos)
             }

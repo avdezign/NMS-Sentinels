@@ -17,7 +17,7 @@ A *No Man's Sky*-inspired recreation of the classic turn-based strategy game **D
 - **Two Game Modes:**
   - **Hybrid Mode *(Default)*:** Collectible board pickups (**Exosuit Shield**, **EMP Core**, **Extra Suit Core**) that Sentinels destroy if they reach them first, EMP-generated **Debris Canisters**, multi-crash bonus scoring (`3 pts` for 2-Sentinel crash, `5 pts` for 3+ crash, plus level bonus), and **Safe Wait**.
   - **Classic Mode:** Pure vintage *Daleks* rules—no board pickups, `1` EMP Blast per level, **Last Stand**, and `1 pt` per Sentinel destroyed.
-- **High-Stakes Random Jetpack Jump:** Ignites thrusters, arcs across the 50×50 planet, and lands on a random tile—**landing on a Sentinel or Debris Canister is fatal!**
+- **High-Stakes Jetpack Jump (3 per Level, 2–15 Tile Range):** Ignites thrusters, arcs across the planet, and lands on a random tile **2–15 squares away**—**landing on a Sentinel or Debris Canister is fatal!** Harvest glowing blue **Deuterium-Rich Plants** on the surface for `+1` extra Jetpack jump (before Sentinels destroy them!).
 - **Procedural Sci-Fi Audio:** Built-in synthesized sound effects (`AVAudioEngine` on macOS, Web Audio API in HTML) with 1-click mute.
 
 ---

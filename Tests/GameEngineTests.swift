@@ -25,10 +25,11 @@ do {
     expect(!gs.pickups.isEmpty, "Hybrid mode spawns board pickups")
 }
 
-// 2. Classic mode has no board pickups, 1 EMP
+// 2. Classic mode starts with 3 Jetpack jumps, 1 EMP, and spawns Deuterium plants (no shields/lives/EMP pickups)
 do {
     let gs = GameState(mode: .classic, persistHighScores: false)
-    expect(gs.pickups.isEmpty, "Classic mode spawns zero pickups")
+    expect(gs.jetpackCharges == 3, "Classic mode starts with 3 Jetpack charges")
+    expect(gs.pickups.allSatisfy { $0.kind == .deuteriumPlant } && !gs.pickups.isEmpty, "Classic mode spawns glowing blue Deuterium plants only")
     expect(gs.empCharges == 1, "Classic mode starts with 1 EMP")
     expect(gs.shieldCharges == 0 && gs.extraLives == 0, "Classic mode has no shields or extra lives")
 }
@@ -172,6 +173,43 @@ do {
     expect(Set(names).count == 6, "Levels 1..6 cycle through 6 distinct planets")
     let img = BiomeTextureCache.shared.terrainImage(for: BiomeCatalog.biome(forLevel: 1))
     expect(img.width == 512 && img.height == 512, "Procedural biome surface texture is 512x512")
+}
+
+// 11. Jetpack distance is strictly 2..15 tiles, consumes 1 of 3 charges, rejects at 0, and Deuterium plant restores +1
+do {
+    let gs = GameState(mode: .hybrid, persistHighScores: false)
+    expect(gs.jetpackCharges == 3, "Hybrid mode starts with 3 Jetpack charges")
+
+    // Verify 150 random jumps stay strictly within [2, 15] Chebyshev distance (even from corners!)
+    var allInRange = true
+    for i in 0..<150 {
+        let start = (i % 3 == 0) ? GridPos(0, 0) : (i % 3 == 1 ? GridPos(49, 49) : GridPos(25, 25))
+        gs.configureCustomBoard(mode: .hybrid, player: start, sentinels: [GridPos(25, 0)], jetpackCharges: 3)
+        let t = gs.performJetpackJump()
+        let d = t.playerFrom.chebyshevDistance(to: t.playerTo)
+        if !t.didAct || d < 2 || d > 15 {
+            allInRange = false
+            break
+        }
+    }
+    expect(allInRange, "All 150 random Jetpack jumps land strictly 2..15 squares away")
+
+    // Verify 0-charge rejection and Deuterium plant +1 Jetpack recharge
+    gs.configureCustomBoard(
+        mode: .hybrid,
+        player: GridPos(20, 20),
+        sentinels: [GridPos(45, 45)],
+        pickups: [(GridPos(21, 20), .deuteriumPlant)],
+        jetpackCharges: 0
+    )
+    let tEmpty = gs.performJetpackJump()
+    expect(!tEmpty.didAct && gs.jetpackCharges == 0, "Cannot Jetpack jump with 0 charges")
+
+    let tHarvest = gs.performStep(dx: 1, dy: 0)
+    expect(tHarvest.pickedUp == .deuteriumPlant && gs.jetpackCharges == 1, "Collecting Deuterium plant grants +1 Jetpack charge")
+
+    let tUse = gs.performJetpackJump(forcedDestination: GridPos(25, 25))
+    expect(tUse.didAct && tUse.wasJetpack && gs.jetpackCharges == 0, "Using Jetpack consumes 1 charge")
 }
 
 print("NMS Sentinels Engine Tests: \(passed) passed, \(failed) failed")

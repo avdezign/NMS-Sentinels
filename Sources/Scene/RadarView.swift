@@ -66,10 +66,16 @@ public struct RadarView: View {
                     context.fill(Path(r), with: .color(Color.orange))
                 }
 
-                // Pickups (cyan/green dots)
+                // Pickups (royal-blue Deuterium plants, cyan EMP/Shield, green Suit Core)
                 for pk in pickups {
-                    let col: Color = pk.kind == .extraLife ? .green : .cyan
-                    let r = CGRect(x: CGFloat(pk.pos.x) * sx - 1.4, y: CGFloat(pk.pos.y) * sy - 1.4, width: 3.0, height: 3.0)
+                    let col: Color = {
+                        switch pk.kind {
+                        case .deuteriumPlant: return Color(red: 0.25, green: 0.62, blue: 1.0)
+                        case .extraLife: return .green
+                        case .shield, .emp: return .cyan
+                        }
+                    }()
+                    let r = CGRect(x: CGFloat(pk.pos.x) * sx - 1.5, y: CGFloat(pk.pos.y) * sy - 1.5, width: 3.2, height: 3.2)
                     context.fill(Path(ellipseIn: r), with: .color(col))
                 }
 

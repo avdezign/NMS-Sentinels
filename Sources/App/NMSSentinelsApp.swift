@@ -11,6 +11,7 @@ public final class GameController: ObservableObject, PlanetSceneDelegate {
     @Published public var score: Int = 0
     @Published public var highScore: Int = 0
     @Published public var sentinelsRemaining: Int = 0
+    @Published public var jetpackCharges: Int = 3
     @Published public var empCharges: Int = 1
     @Published public var shieldCharges: Int = 0
     @Published public var extraLives: Int = 0
@@ -63,6 +64,7 @@ public final class GameController: ObservableObject, PlanetSceneDelegate {
         score = state.score
         highScore = state.currentHighScore
         sentinelsRemaining = state.sentinels.count
+        jetpackCharges = state.jetpackCharges
         empCharges = state.empCharges
         shieldCharges = state.shieldCharges
         extraLives = state.extraLives
@@ -379,6 +381,7 @@ public struct ContentView: View {
         HStack(spacing: 14) {
             // Inventory Counters
             HStack(spacing: 12) {
+                resourceBadge("JETPACK", controller.jetpackCharges, .orange)
                 resourceBadge("EMP", controller.empCharges, .cyan)
                 if controller.mode == .hybrid {
                     resourceBadge("SHIELD", controller.shieldCharges, Color(red: 0.18, green: 0.86, blue: 0.96))
@@ -390,7 +393,7 @@ public struct ContentView: View {
 
             // Primary Action Buttons
             HStack(spacing: 10) {
-                actionButton("Jetpack Jump", shortcut: "Space", color: .orange) {
+                actionButton("Jetpack (\(controller.jetpackCharges))", shortcut: "Space", color: .orange, disabled: controller.jetpackCharges <= 0) {
                     controller.scene.triggerJetpackJump()
                 }
                 actionButton("EMP Blast (\(controller.empCharges))", shortcut: "B", color: .cyan, disabled: controller.empCharges <= 0) {

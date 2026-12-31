@@ -343,9 +343,10 @@ public final class PlanetScene: SKScene {
 
         let (r, g, b): (CGFloat, CGFloat, CGFloat) = {
             switch kind {
-            case .shield:    return (0.14, 0.84, 0.94)
-            case .emp:       return (0.24, 0.74, 0.98)
-            case .extraLife: return (0.30, 0.92, 0.54)
+            case .shield:         return (0.14, 0.84, 0.94)
+            case .emp:            return (0.24, 0.74, 0.98)
+            case .extraLife:      return (0.30, 0.92, 0.54)
+            case .deuteriumPlant: return (0.16, 0.56, 1.00)
             }
         }()
 
@@ -404,6 +405,47 @@ public final class PlanetScene: SKScene {
             ctx.setFillColor(CGColor(red: 0.42, green: 1.0, blue: 0.65, alpha: 1))
             ctx.fill(CGRect(x: c - 11, y: c - 4, width: 22, height: 8))
             ctx.fill(CGRect(x: c - 4, y: c - 11, width: 8, height: 22))
+
+        case .deuteriumPlant:
+            // Glowing blue No Man's Sky Deuterium-rich alien plant (radiant fronds + bright core bulb)
+            let baseY = c - 18
+            // Dark rocky root base
+            ctx.setFillColor(CGColor(red: 0.08, green: 0.16, blue: 0.34, alpha: 0.95))
+            ctx.fillEllipse(in: CGRect(x: c - 15, y: baseY - 6, width: 30, height: 12))
+
+            // 5 sweeping bioluminescent blue alien fronds/leaves
+            let fronds: [(CGFloat, CGFloat, CGFloat)] = [
+                (-0.78, 30, 8), (-0.38, 38, 9), (0.0, 42, 10), (0.38, 38, 9), (0.78, 30, 8)
+            ]
+            for (angle, len, width) in fronds {
+                ctx.saveGState()
+                ctx.translateBy(x: c, y: baseY)
+                ctx.rotate(by: angle)
+                let leaf = CGMutablePath()
+                leaf.move(to: CGPoint(x: 0, y: 0))
+                leaf.addQuadCurve(to: CGPoint(x: 0, y: len), control: CGPoint(x: -width, y: len * 0.52))
+                leaf.addQuadCurve(to: CGPoint(x: 0, y: 0), control: CGPoint(x: width, y: len * 0.52))
+                leaf.closeSubpath()
+                ctx.setFillColor(CGColor(red: 0.15, green: 0.58, blue: 1.0, alpha: 0.90))
+                ctx.addPath(leaf); ctx.fillPath()
+                ctx.setStrokeColor(CGColor(red: 0.70, green: 0.92, blue: 1.0, alpha: 0.95))
+                ctx.setLineWidth(1.5)
+                ctx.addPath(leaf); ctx.strokePath()
+                // Glowing blue tip spore
+                ctx.setFillColor(CGColor(red: 0.80, green: 0.96, blue: 1.0, alpha: 1.0))
+                ctx.fillEllipse(in: CGRect(x: -3, y: len - 5, width: 6, height: 6))
+                ctx.restoreGState()
+            }
+
+            // Bright pulsing Deuterium crystal core bulb at center
+            let coreCols = [
+                CGColor(red: 0.92, green: 0.98, blue: 1.0, alpha: 1.0),
+                CGColor(red: 0.28, green: 0.74, blue: 1.0, alpha: 0.92),
+                CGColor(red: 0.10, green: 0.42, blue: 0.95, alpha: 0.0)
+            ] as CFArray
+            if let cg = CGGradient(colorsSpace: cs, colors: coreCols, locations: [0, 0.48, 1]) {
+                ctx.drawRadialGradient(cg, startCenter: CGPoint(x: c, y: baseY + 14), startRadius: 2, endCenter: CGPoint(x: c, y: baseY + 14), endRadius: 18, options: [])
+            }
         }
 
         let tex = SKTexture(cgImage: ctx.makeImage()!)
@@ -1034,6 +1076,10 @@ public final class PlanetScene: SKScene {
 
     public func triggerJetpackJump() {
         guard !isAnimatingTurn && !gameState.isGameOver && !gameState.isLevelComplete else { return }
+        guard gameState.jetpackCharges > 0 else {
+            gameDelegate?.sceneDidTriggerStatusMessage("No Jetpack fuel! Find a blue Deuterium plant.", isWarning: true)
+            return
+        }
         let outcome = gameState.performJetpackJump()
         guard outcome.didAct else { return }
         SoundEngine.shared.play(.jetpack)
@@ -1152,7 +1198,9 @@ public final class PlanetScene: SKScene {
     private func animateSentinelsAndEffects(_ outcome: TurnOutcome) {
         if let picked = outcome.pickedUp {
             SoundEngine.shared.play(.pickup)
-            spawnFloatingText("+\(picked.rawValue)", at: worldPoint(for: outcome.playerTo), color: .systemCyan)
+            let label = picked == .deuteriumPlant ? "+Deuterium (+1 Jetpack)" : "+\(picked.rawValue)"
+            let col: NSColor = picked == .deuteriumPlant ? NSColor(calibratedRed: 0.42, green: 0.78, blue: 1.0, alpha: 1) : .systemCyan
+            spawnFloatingText(label, at: worldPoint(for: outcome.playerTo), color: col)
         }
 
         // Slide all sentinels simultaneously toward their new destinations
